@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.land.cue.mapper.EventSessionMapper">
+
+    <!-- 查询场次本身的字段，并补上 venueName、city 供详情页和下单页展示。 -->
+    <select id="queryByEventId" resultType="com.land.cue.dto.EventSessionDTO">
+        SELECT
+            s.id,
+            s.event_id,
+            s.venue_id,
+            v.name AS venue_name,
+            v.city,
+            s.start_time,
+            s.sale_start_time,
+            s.sale_end_time,
+            s.ticket_price AS ticket_price_cents,
+            s.total_stock,
+            s.available_stock,
+            s.purchase_limit,
+            CASE s.status
+                WHEN 0 THEN 'DRAFT'
+                WHEN 1 THEN 'ON_SALE'
+                WHEN 2 THEN 'CLOSED'
+                WHEN 3 THEN 'FINISHED'
+                WHEN 4 THEN 'CANCELLED'
+                ELSE 'UNKNOWN'
+            END AS status
+        FROM tb_event_session s
+        JOIN tb_venue v ON v.id = s.venue_id
+        WHERE s.event_id = #{eventId}
+          AND s.status &lt;&gt; #{draftStatus}
+        ORDER BY s.start_time ASC, s.id ASC
+    </select>
+
+</mapper>

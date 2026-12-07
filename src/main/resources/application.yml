@@ -11,6 +11,12 @@ spring:
     url: jdbc:mysql://127.0.0.1:3306/ticket_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: ${cue.datasource.password}
+  data:
+    redis:
+      host: 192.168.100.128
+      port: 6379
+      database: 2
+      password: ${cue.redis.password}
 
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml

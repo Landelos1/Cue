@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.land.cue.mapper.UserProfileMapper">
+
+    <!-- 订单统计包含买家订单和当前用户持票的订单，并按订单去重。 -->
+    <select id="queryStats" resultType="com.land.cue.dto.UserProfileStatsDTO">
+        SELECT
+            (
+                SELECT COUNT(*)
+                FROM tb_ticket_order o
+                WHERE o.buyer_user_id = #{userId}
+                   OR EXISTS (
+                        SELECT 1
+                        FROM tb_ticket t
+                        WHERE t.order_id = o.id
+                          AND t.holder_user_id = #{userId}
+                   )
+            ) AS order_count,
+            (
+                SELECT COUNT(*)
+                FROM tb_event_follow ef
+                WHERE ef.user_id = #{userId}
+            ) AS followed_event_count,
+            (
+                SELECT COUNT(*)
+                FROM tb_event_post ep
+                WHERE ep.user_id = #{userId}
+                  AND ep.status = 0
+            ) AS post_count
+    </select>
+
+    <!-- 关注关系是主数据；关联分类、场馆和未来场次用于组装演出展示字段。 -->
+    <select id="queryFollowedEvents" resultType="com.land.cue.dto.EventDTO">
+        SELECT
+            e.id,
+            e.title,
+            e.subtitle,
+            e.description,
+            c.name AS category,
+            (
+                SELECT v.city
+                FROM tb_event_session s
+                JOIN tb_venue v ON v.id = s.venue_id AND v.status = 1
+                WHERE s.event_id = e.id
+                  AND s.status = 1
+                  AND s.start_time &gt;= NOW()
+                ORDER BY s.start_time ASC
+                LIMIT 1
+            ) AS city,
+            (
+                SELECT v.name
+                FROM tb_event_session s
+                JOIN tb_venue v ON v.id = s.venue_id AND v.status = 1
+                WHERE s.event_id = e.id
+                  AND s.status = 1
+                  AND s.start_time &gt;= NOW()
+                ORDER BY s.start_time ASC
+                LIMIT 1
+            ) AS venue_name,
+            e.cover_url,
+            CASE e.status
+                WHEN 0 THEN 'DRAFT'
+                WHEN 1 THEN 'ON_SALE'
+                WHEN 2 THEN 'CLOSED'
+                WHEN 3 THEN 'FINISHED'
+                WHEN 4 THEN 'CANCELLED'
+                ELSE 'UNKNOWN'
+            END AS status,
+            (
+                SELECT COUNT(*)
+                FROM tb_event_follow all_follows
+                WHERE all_follows.event_id = e.id
+            ) AS heat_score,
+            (
+                SELECT MIN(s.ticket_price)
+                FROM tb_event_session s
+                WHERE s.event_id = e.id
+                  AND s.status = 1
+                  AND s.start_time &gt;= NOW()
+                  AND s.available_stock &gt; 0
+                  AND (s.sale_end_time IS NULL OR s.sale_end_time &gt; NOW())
+            ) AS starting_price_cents,
+            (
+                SELECT MIN(s.start_time)
+                FROM tb_event_session s
+                WHERE s.event_id = e.id
+                  AND s.status = 1
+                  AND s.start_time &gt;= NOW()
+            ) AS first_session_time,
+            TRUE AS followed_by_me,
+            e.organizer
+        FROM tb_event_follow ef
+        JOIN tb_event e ON e.id = ef.event_id
+        JOIN tb_event_category c ON c.id = e.category_id AND c.status = 1
+        WHERE ef.user_id = #{userId}
+          AND e.status &lt;&gt; 0
+        ORDER BY ef.created_at DESC, e.id DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

@@ -33,7 +33,7 @@ public class Result<T> {
     }
 
     /** 返回失败结果和提示信息。 */
-    public static Result<Void> fail(String errorMsg) {
+    public static <T> Result<T> fail(String errorMsg) {
         return new Result<>(false, errorMsg, null, null);
     }
 }

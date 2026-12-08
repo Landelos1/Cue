@@ -14,6 +14,7 @@ public enum ErrorCode {
     EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "演出不存在"), // 查询的演出不存在
     CONFLICT(HttpStatus.CONFLICT, "请求与当前资源状态冲突"); // 库存、重复操作等业务冲突
 
+
     private final HttpStatus httpStatus;
     private final String message;
 

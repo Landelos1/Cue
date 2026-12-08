@@ -14,4 +14,19 @@ public interface EventSessionMapper extends BaseMapper<EventSession> {
     List<EventSessionDTO> queryByEventId(
             @Param("eventId") Long eventId,
             @Param("draftStatus") Integer draftStatus);
+
+    /**
+     * 扣减场次可售库存。
+     * @param sessionId
+     * @param quantity
+     * @return
+     */
+    int decreaseStock(
+            @Param("sessionId") Long sessionId,
+            @Param("quantity") int quantity);
+
+    /** 恢复已取消订单释放的库存，不能超过场次总库存。 */
+    int increaseStock(
+            @Param("sessionId") Long sessionId,
+            @Param("quantity") int quantity);
 }

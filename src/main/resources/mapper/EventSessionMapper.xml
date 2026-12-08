@@ -3,6 +3,22 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.land.cue.mapper.EventSessionMapper">
 
+    <!-- 库存足够时才扣减，避免库存变成负数 -->
+    <update id="decreaseStock">
+        UPDATE tb_event_session
+        SET available_stock = available_stock - #{quantity}
+        WHERE id = #{sessionId}
+          AND available_stock >= #{quantity}
+    </update>
+
+    <!-- 取消待支付订单时恢复库存，并限制恢复后不超过总库存。 -->
+    <update id="increaseStock">
+        UPDATE tb_event_session
+        SET available_stock = available_stock + #{quantity}
+        WHERE id = #{sessionId}
+          AND available_stock + #{quantity} &lt;= total_stock
+    </update>
+
     <!-- 查询场次本身的字段，并补上 venueName、city 供详情页和下单页展示。 -->
     <select id="queryByEventId" resultType="com.land.cue.dto.EventSessionDTO">
         SELECT

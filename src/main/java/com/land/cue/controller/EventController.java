@@ -9,6 +9,7 @@ import com.land.cue.dto.Result;
 import com.land.cue.entity.Event;
 import com.land.cue.mapper.EventMapper;
 import com.land.cue.mapper.EventSessionMapper;
+import com.land.cue.service.EventService;
 import com.land.cue.utils.EventStatusConstants;
 import jakarta.annotation.Resource;
 import org.springframework.util.StringUtils;
@@ -33,6 +34,9 @@ public class EventController {
 
     @Resource
     private EventSessionMapper eventSessionMapper;
+
+    @Resource
+    private EventService eventService;
 
     /**
      * 根据城市、分类和关键词查询演出，并支持最近开场或关注热度排序。
@@ -85,13 +89,13 @@ public class EventController {
     /** 查询单场演出的展示信息；演出表没有的分类、城市等字段由联表结果补齐。 */
     @GetMapping("/{eventId}")
     public Result<EventDTO> queryEventById(@PathVariable("eventId") Long eventId) {
-        EventDTO event = eventMapper.queryEventById(
-                eventId, null, null,
-                EventStatusConstants.ON_SALE, EventStatusConstants.DRAFT);
-        if (event == null) {
-            throw new BusinessException(ErrorCode.EVENT_NOT_FOUND);
-        }
-        return Result.ok(event);
+//        EventDTO event = eventMapper.queryEventById(
+//                eventId, null, null,
+//                EventStatusConstants.ON_SALE, EventStatusConstants.DRAFT);
+//        if (event == null) {
+//            throw new BusinessException(ErrorCode.EVENT_NOT_FOUND);
+//        }
+        return eventService.queryEventById(eventId);
     }
 
     /** 查询演出场次；场次结果包含场馆实体中额外提供的名称和城市。 */

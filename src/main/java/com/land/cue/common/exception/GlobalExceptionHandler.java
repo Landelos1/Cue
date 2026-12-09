@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -20,6 +21,12 @@ public class GlobalExceptionHandler {
 
     private static final Logger log =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /** 缺少幂等请求头等必要参数时，返回客户端参数错误。 */
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<Result<Void>> handleMissingHeader(MissingRequestHeaderException exception) {
+        return ResponseEntity.badRequest().body(Result.fail("缺少请求头：" + exception.getHeaderName()));
+    }
 
     /** 处理业务主动抛出的异常，并使用错误码中定义的 HTTP 状态。 */
     @ExceptionHandler(BusinessException.class)

@@ -10,6 +10,10 @@ import java.util.List;
 /** 演出场次数据访问接口。 */
 public interface EventSessionMapper extends BaseMapper<EventSession> {
 
+    /** 初始化完整购票数据时锁住场次，避免与支付、取消或落库交叉执行。 */
+    @org.apache.ibatis.annotations.Select("SELECT * FROM tb_event_session WHERE id = #{sessionId} FOR UPDATE")
+    EventSession selectForUpdate(Long sessionId);
+
     /** 查询场次及其场馆展示字段，并按开场时间升序排列。 */
     List<EventSessionDTO> queryByEventId(
             @Param("eventId") Long eventId,

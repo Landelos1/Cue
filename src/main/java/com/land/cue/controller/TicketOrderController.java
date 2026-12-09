@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** 个人票夹订单查询接口。 */
+/** 订单接口：创建、查询、模拟支付和取消分别处理。 */
 @RestController
 @RequestMapping("/v1/orders")
 public class TicketOrderController {
@@ -54,16 +54,19 @@ public class TicketOrderController {
     }
 
     /**
-     * 创建待支付订单
-     * @param request
-     * @return
+     * 受理异步购票请求。同一次购买的网络重试必须复用 Idempotency-Key。
+     * @param idempotencyKey 前端生成的本次购买标识
+     * @param request 场次和持票人列表；买家 ID 从登录态取得
+     * @return 受理后的订单号；订单详情通过原有 GET 接口查询
      */
     @PostMapping
     public Result<String> create(
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
             @Valid @RequestBody CreateOrderDTO request) {
 
         return ticketOrderService.createOrder(
                 UserHolder.getUser().getId(),
+                idempotencyKey,
                 request
         );
     }

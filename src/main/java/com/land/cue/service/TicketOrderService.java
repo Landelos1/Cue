@@ -1,13 +1,20 @@
 package com.land.cue.service;
 
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.land.cue.dto.CreateOrderDTO;
 import com.land.cue.dto.Result;
 import com.land.cue.dto.TicketOrderDTO;
+import com.land.cue.entity.TicketOrder;
 
-public interface TicketOrderService {
+import java.util.List;
 
-    /** 创建订单，只返回订单号；订单详情由单独的查询接口读取。 */
-    Result<String> createOrder(Long buyerUserId, CreateOrderDTO request);
+public interface TicketOrderService extends IService<TicketOrder> {
+
+    /** 预占资源并提交异步任务，只返回订单号，不代表已经落库。 */
+    Result<String> createOrder(Long buyerUserId, String idempotencyKey, CreateOrderDTO request);
+
+    /** 后台线程通过 Spring 代理调用，在独立事务内保存订单和门票。 */
+    void saveOrder(TicketOrder order, List<Long> holderUserIds, int purchaseLimit);
 
     /** 开发阶段模拟支付：点击后将待支付订单标记为已支付。 */
     Result<TicketOrderDTO> mockPayment(Long buyerUserId, String orderNo);

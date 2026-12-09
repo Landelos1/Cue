@@ -1,5 +1,9 @@
 package com.land.cue.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.crypto.digest.DigestUtil;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.land.cue.common.enums.ErrorCode;
 import com.land.cue.common.exception.BusinessException;
 import com.land.cue.dto.CreateOrderDTO;
@@ -8,24 +12,40 @@ import com.land.cue.dto.TicketOrderDTO;
 import com.land.cue.entity.*;
 import com.land.cue.mapper.*;
 import com.land.cue.service.TicketOrderService;
+import com.land.cue.service.TicketReservationService;
 import com.land.cue.utils.EventStatusConstants;
 import com.land.cue.utils.OrderStatusConstants;
+import com.land.cue.utils.ReservationStatusConstants;
 import com.land.cue.utils.TicketStatusConstants;
 import jakarta.annotation.Resource;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.RejectedExecutionException;
 
+/**
+ * 订单业务：校验购票资格、Redis 预占、数据库落单、支付和取消。
+ * 单表操作使用 MyBatis-Plus；事务内写入失败时抛出异常，让数据库回滚。
+ */
 @Slf4j
 @Service
-public class TicketOrderServiceImpl implements TicketOrderService {
+public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, TicketOrder>
+        implements TicketOrderService {
 
     @Resource
     private EventSessionMapper eventSessionMapper;
@@ -37,48 +57,76 @@ public class TicketOrderServiceImpl implements TicketOrderService {
     private UserMapper userMapper;
 
     @Resource
-    private TicketOrderMapper ticketOrderMapper;
-
-    @Resource
     private TicketMapper ticketMapper;
 
+    @Resource
+    private SessionBuyerQuotaMapper buyerQuotaMapper;
+
+    @Resource
+    private SessionHolderClaimMapper holderClaimMapper;
+
+    @Resource
+    private TicketReservationService reservationService;
+
+    // 后台调用当前 Service 的代理对象，让 saveOrder 上的事务生效。
+    @Resource
+    @Lazy
+    private TicketOrderService proxy;
+
+    // 一个后台线程 + 一个本地队列；队列里最多等待 1024 个落单任务。
+    private final ThreadPoolTaskExecutor orderExecutor = new ThreadPoolTaskExecutor();
+
+    @PostConstruct
+    public void init() {
+        orderExecutor.setCorePoolSize(1);
+        orderExecutor.setMaxPoolSize(1);
+        orderExecutor.setQueueCapacity(1024);
+        orderExecutor.setThreadNamePrefix("cue-order-");
+        orderExecutor.setWaitForTasksToCompleteOnShutdown(true);
+        orderExecutor.setAwaitTerminationSeconds(30);
+        orderExecutor.initialize();
+    }
+
+    @PreDestroy
+    public void destroy() {
+        orderExecutor.shutdown();
+    }
+
     /**
-     * 创建订单
-     * @param buyerUserId 当前登录买家 ID
-     * @param request
-     * @return 新建订单号；详情由 GET /v1/orders/{orderNo} 查询
+     * 受理购票请求；相同买家、幂等键和请求内容返回同一个订单号。
+     * 创建接口只返回订单号，详情仍通过独立 GET 接口查询。
+     *
+     * @param buyerUserId Controller 从登录态中取得的买家 ID
+     * @param idempotencyKey 本次购买的请求标识，网络重试时保持不变
+     * @param request 场次 ID 和持票人 ID 列表
+     * @return 订单号
      */
-    @Transactional(rollbackFor = Exception.class)
     @Override
-    public Result<String> createOrder(Long buyerUserId, CreateOrderDTO request) {
-        // 1.买家 ID 已由 Controller 从 UserHolder 传入
-        if (buyerUserId == null) {
-            throw new BusinessException(ErrorCode.UNAUTHORIZED);
+    public Result<String> createOrder(Long buyerUserId, String idempotencyKey, CreateOrderDTO request) {
+        // 1. 校验登录用户、幂等键和请求参数
+        checkCreateRequest(buyerUserId, idempotencyKey, request);
+
+        // 持票人排序后计算请求摘要，同一组人换个填写顺序仍是同一次请求
+        Long sessionId = request.getSessionId();
+        List<Long> holderUserIds = new ArrayList<>(request.getHolderUserIds());
+        Collections.sort(holderUserIds);
+        int quantity = holderUserIds.size();
+
+        // 2. 查询本次请求是否已创建订单，避免网络重试重复下单
+        // Key 存摘要，避免数据库不区分大小写；持票人排序后再计算请求摘要
+        String keyHash = DigestUtil.sha256Hex(idempotencyKey);
+        String requestHash = DigestUtil.sha256Hex(sessionId + ":" + CollUtil.join(holderUserIds, ","));
+        TicketOrder existing = findIdempotentOrder(buyerUserId, keyHash, requestHash);
+        if (existing != null) {
+            return Result.ok(existing.getOrderNo());
+        }
+        // 首次请求可能仍在排队；从 Redis 返回原订单号，不重复预占或投递。
+        String pendingOrderNo = reservationService.findRequestOrderNo(buyerUserId, keyHash, requestHash);
+        if (pendingOrderNo != null) {
+            return Result.ok(pendingOrderNo);
         }
 
-        //2.从请求 DTO 中取出场次和持票人信息
-        if (request == null) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST);
-        }
-        Long sessionId = request.getSessionId();//场次id
-        List<Long> holderUserIds = request.getHolderUserIds();//持票人id列表
-
-        //3.校验下单信息
-        if (sessionId == null || holderUserIds == null || holderUserIds.isEmpty()) {
-            throw new BusinessException(
-                    ErrorCode.INVALID_REQUEST, "场次和持票人不能为空");
-        }
-
-        int quantity = holderUserIds.size();//购买数量
-
-        //防止持票人id列表中有重复
-        if(new HashSet<>(holderUserIds).size() != quantity){
-            //利用HashSet去重后数量与购买数量比较
-            throw  new BusinessException(
-                    ErrorCode.INVALID_REQUEST,"持票人不能重复");
-        }
-
-        //查询场次和演出是否存在
+        // 3. 校验场次、售票时间和持票人
         EventSession session = eventSessionMapper.selectById(sessionId);
         if (session == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "场次不存在");
@@ -87,63 +135,163 @@ public class TicketOrderServiceImpl implements TicketOrderService {
         if (event == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "演出不存在");
         }
-        //检查场次和演出状态、开售时间、停售时间及开场时间
         LocalDateTime now = LocalDateTime.now();
-        if(!Integer.valueOf(EventStatusConstants.ON_SALE).equals(session.getStatus())
-                || !Integer.valueOf(EventStatusConstants.ON_SALE).equals(event.getStatus())
-                || now.isBefore(session.getSaleStartTime())
-                || (session.getSaleEndTime() != null
-                && !now.isBefore(session.getSaleEndTime()))
-                || !now.isBefore(session.getStartTime())) {
-            throw new BusinessException(
-                    ErrorCode.CONFLICT,"当前场次不在可购票时间");
-        }
+        checkSaleTime(session, event, now);
 
-        //确认持票人都已经注册过
-        // 根据持票人 ID 批量查询用户
         List<User> holders = userMapper.selectByIds(holderUserIds);
-        // 查到的人数与请求人数不同，说明至少有一个持票人未注册
         if (holders.size() != quantity) {
-            throw new BusinessException(
-                    ErrorCode.NOT_FOUND, "存在未注册的持票人");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "存在未注册的持票人");
+        }
+        if (quantity > session.getPurchaseLimit()) {
+            throw new BusinessException(ErrorCode.CONFLICT, "超过该场次买家累计限购数量");
         }
 
-        //4，扣减库存
-        // 返回的是更新行数，不是剩余库存(库存不足时不会更新)
-        int updated = eventSessionMapper.decreaseStock(sessionId, quantity);
-        if (updated == 0) {
-            throw new BusinessException(
-                    ErrorCode.CONFLICT, "场次库存不足");
-        }
-
-        //5.创建订单
-        long totalAmount = session.getTicketPrice() * quantity;//订单金额
-        LocalDateTime createdAt = LocalDateTime.now();//创建时间
-
-        //封装订单对象
+        // 4. 生成订单号并组装订单，暂时还没有写入数据库
         TicketOrder order = TicketOrder.builder()
                 .orderNo("CUE" + UUID.randomUUID().toString().replace("-", ""))
                 .buyerUserId(buyerUserId)
                 .sessionId(sessionId)
                 .quantity(quantity)
                 .unitPrice(session.getTicketPrice())
-                .totalAmount(totalAmount)
+                .totalAmount(session.getTicketPrice() * quantity)
                 .status(OrderStatusConstants.PENDING_PAYMENT)
-                .payDeadline(createdAt.plusMinutes(15))
-                .createdAt(createdAt)
-                .updatedAt(createdAt)
+                .idempotencyKey(keyHash)
+                .requestHash(requestHash)
+                .payDeadline(now.plusMinutes(15))
+                .createdAt(now)
+                .updatedAt(now)
                 .build();
 
-        //写入数据库
-        int inserted = ticketOrderMapper.insert(order);
-        if (inserted != 1) {
-            throw new BusinessException(
-                    ErrorCode.CONFLICT, "创建订单失败");
+        // 5. 执行 Lua，检查资格并预占库存、买家额度和持票资格
+        int result = reservationService.reserve(order, holderUserIds, session.getPurchaseLimit());
+        if (result == 6) {
+            // 并发请求都可能通过第 2 步；Lua 只允许其中一个预占，其他请求取原订单号。
+            pendingOrderNo = reservationService.findRequestOrderNo(buyerUserId, keyHash, requestHash);
+            if (pendingOrderNo != null) {
+                return Result.ok(pendingOrderNo);
+            }
+            throw new BusinessException(ErrorCode.CONFLICT, "下单请求正在处理，请使用相同 Idempotency-Key 重试");
+        }
+        checkReservationResult(result);
+
+        // 6. 投递本地队列，后台线程执行 saveOrder；后续从这里替换成 Kafka 投递。
+        try {
+            orderExecutor.execute(() -> handleOrder(order, holderUserIds, session.getPurchaseLimit()));
+        } catch (RejectedExecutionException e) {
+            // 队列满或正在关闭，任务确定未被接受，可以立即归还资源。
+            reservationService.release(order, ReservationStatusConstants.RELEASED);
+            throw new BusinessException(ErrorCode.CONFLICT, "下单队列繁忙，请使用相同请求标识重试");
         }
 
-        //6.为每位持票人创建一张待支付门票
+        // 7. 立即返回订单号，数据库写入交给后台；详情仍通过原有 GET 接口查询。
+        return Result.ok(order.getOrderNo());
+    }
+
+    /** 后台线程处理队列里的任务，通过代理调用事务方法保存订单。 */
+    private void handleOrder(TicketOrder order, List<Long> holderUserIds, int purchaseLimit) {
+        try {
+            proxy.saveOrder(order, holderUserIds, purchaseLimit);
+        } catch (Exception e) {
+            // 数据库明确回滚时，saveOrder 的事务回调会释放 Redis 预占。
+            log.error("异步下单失败，orderNo={}", order.getOrderNo(), e);
+        }
+    }
+
+    /** 校验基础参数，不操作数据库和 Redis。 */
+    private void checkCreateRequest(Long buyerUserId, String idempotencyKey, CreateOrderDTO request) {
+        // 1. 买家 ID 必须来自登录态
+        if (buyerUserId == null) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED);
+        }
+
+        // 2. 幂等键用于标识同一次购买，失败重试时不能更换
+        if (idempotencyKey == null || !idempotencyKey.matches("[A-Za-z0-9_-]{1,64}")) {
+            throw new BusinessException(
+                    ErrorCode.INVALID_REQUEST, "Idempotency-Key 必须为 1～64 位字母、数字、下划线或横线"
+            );
+        }
+
+        // 3. 场次必须有效，一次购买 1～3 张票
+        if (request == null || request.getSessionId() == null || request.getSessionId() <= 0
+                || request.getHolderUserIds() == null || request.getHolderUserIds().isEmpty()
+                || request.getHolderUserIds().size() > 3) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "场次和持票人不合法，一次最多购买 3 张");
+        }
+
+        // 4. 每个持票人 ID 必须有效，同一订单不能重复填写同一个人
+        List<Long> holderUserIds = request.getHolderUserIds();
+        HashSet<Long> holders = new HashSet<>();
         for (Long holderUserId : holderUserIds) {
-            // 创建门票记录；每张票绑定一位持票人
+            if (holderUserId == null || holderUserId <= 0) {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST, "场次和持票人不合法，一次最多购买 3 张");
+            }
+            if (!holders.add(holderUserId)) {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST, "持票人不能重复");
+            }
+        }
+    }
+
+    /** 检查演出状态和售票时间，开始演出后不能再购票。 */
+    private void checkSaleTime(EventSession session, Event event, LocalDateTime now) {
+        // 1. 演出和场次都必须处于可售状态
+        if (!Integer.valueOf(EventStatusConstants.ON_SALE).equals(session.getStatus())
+                || !Integer.valueOf(EventStatusConstants.ON_SALE).equals(event.getStatus())) {
+            throw new BusinessException(ErrorCode.CONFLICT, "当前场次不在可购票时间");
+        }
+
+        // 2. 尚未开售，或已经到达停售时间
+        if (now.isBefore(session.getSaleStartTime())
+                || (session.getSaleEndTime() != null && !now.isBefore(session.getSaleEndTime()))) {
+            throw new BusinessException(ErrorCode.CONFLICT, "当前场次不在可购票时间");
+        }
+
+        // 3. 已经开场
+        if (!now.isBefore(session.getStartTime())) {
+            throw new BusinessException(ErrorCode.CONFLICT, "当前场次不在可购票时间");
+        }
+    }
+
+    /**
+     * 后台线程落单；由队列通过 Spring 代理调用，事务在后台线程中开启。
+     * 失败时整体回滚，再由 releaseOnRollback 释放 Redis，不影响已经返回的 HTTP 请求。
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
+    public void saveOrder(TicketOrder order, List<Long> holderUserIds, int purchaseLimit) {
+        Long sessionId = order.getSessionId();
+        Long buyerId = order.getBuyerUserId();
+        int quantity = order.getQuantity();
+
+        // 先锁场次，再查是否落过库；重复任务不重复扣库存，也不重建已取消的订单。
+        eventSessionMapper.selectForUpdate(sessionId);
+        TicketOrder existing = findIdempotentOrder(buyerId, order.getIdempotencyKey(), order.getRequestHash());
+        if (existing != null) {
+            return;
+        }
+        // 已失败释放的旧任务不能重新落库，防止迟到任务占用已经归还的资源。
+        if (!reservationService.isReserved(order.getOrderNo())) {
+            return;
+        }
+        releaseOnRollback(order);
+
+        // 1. 条件扣库存：available_stock >= quantity 才允许扣减
+        if (eventSessionMapper.decreaseStock(sessionId, quantity) != 1) {
+            throw new BusinessException(ErrorCode.CONFLICT, "场次库存不足");
+        }
+
+        // 2. 条件占买家额度，待支付和已支付合计不能超过限购数
+        buyerQuotaMapper.ensureExists(sessionId, buyerId);
+        if (buyerQuotaMapper.reserve(sessionId, buyerId, quantity, purchaseLimit) != 1) {
+            throw new BusinessException(ErrorCode.CONFLICT, "超过该场次买家累计限购数量");
+        }
+
+        // 3. 保存订单，数据库自动生成的主键回填到 order.id
+        if (!save(order)) {
+            throw new BusinessException(ErrorCode.CONFLICT, "创建订单失败");
+        }
+
+        // 4. 为每位持票人保存一张门票，联合主键阻止同场次重复占用
+        for (Long holderUserId : holderUserIds) {
             Ticket ticket = Ticket.builder()
                     .ticketCode(UUID.randomUUID().toString().replace("-", ""))
                     .orderId(order.getId())
@@ -151,18 +299,70 @@ public class TicketOrderServiceImpl implements TicketOrderService {
                     .holderUserId(holderUserId)
                     .status(TicketStatusConstants.PENDING_PAYMENT)
                     .build();
-
-            //写入 tb_ticket；成功后 ticket.id 会获得数据库生成的门票 ID
-            int ticketInserted = ticketMapper.insert(ticket);
-            if (ticketInserted != 1) {
-                throw new BusinessException(
-                        ErrorCode.CONFLICT, "创建门票失败");
+            if (ticketMapper.insert(ticket) != 1) {
+                throw new BusinessException(ErrorCode.CONFLICT, "创建门票失败");
             }
 
+            try {
+                holderClaimMapper.claim(sessionId, holderUserId, ticket.getId());
+            } catch (DuplicateKeyException e) {
+                throw new BusinessException(ErrorCode.CONFLICT, "持票人已占用该场次门票");
+            }
         }
+    }
 
-        //7.创建接口只返回订单号，详细信息由独立 GET 接口查询
-        return Result.ok(order.getOrderNo());
+    /** 请求重试只返回已有订单；同 key 不允许偷偷换场次或持票人。 */
+    private TicketOrder findIdempotentOrder(Long buyerId, String keyHash, String requestHash) {
+        TicketOrder order = query()
+                .eq("buyer_user_id", buyerId)
+                .eq("idempotency_key", keyHash)
+                .one();
+        if (order != null && !requestHash.equals(order.getRequestHash())) {
+            throw new BusinessException(ErrorCode.CONFLICT, "相同 Idempotency-Key 不能用于不同下单内容");
+        }
+        return order;
+    }
+
+    /** Lua 结果转换为容易理解的业务提示。 */
+    private void checkReservationResult(int result) {
+        if (result == 0) {
+            return; // 0：预占成功，可以继续落库
+        }
+        if (result == 1) {
+            throw new BusinessException(ErrorCode.CONFLICT, "场次库存尚未初始化");
+        }
+        if (result == 2) {
+            throw new BusinessException(ErrorCode.CONFLICT, "场次库存不足");
+        }
+        if (result == 3) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "购买数量不合法");
+        }
+        if (result == 4) {
+            throw new BusinessException(ErrorCode.CONFLICT, "超过该场次买家累计限购数量");
+        }
+        if (result == 5) {
+            throw new BusinessException(ErrorCode.CONFLICT, "持票人已占用该场次门票");
+        }
+        if (result == 7) {
+            throw new BusinessException(ErrorCode.CONFLICT, "相同 Idempotency-Key 不能用于不同下单内容");
+        }
+        throw new BusinessException(ErrorCode.CONFLICT, "预占结果异常，请使用相同请求标识重试");
+    }
+
+    /** Redis 不会跟随数据库自动回滚，只在数据库明确回滚后释放预占。 */
+    private void releaseOnRollback(TicketOrder order) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) {
+                    // 明确回滚后才能归还资源，Redis 不会跟随数据库自动回滚
+                    reservationService.release(order, ReservationStatusConstants.RELEASED);
+                } else if (status == STATUS_UNKNOWN) {
+                    // 提交结果不确定时先核对，避免把实际已落库订单的库存退回
+                    log.error("订单事务结果未知，需要核对预占记录，orderNo={}", order.getOrderNo());
+                }
+            }
+        });
     }
 
     /**
@@ -172,18 +372,8 @@ public class TicketOrderServiceImpl implements TicketOrderService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<TicketOrderDTO> mockPayment(Long buyerUserId, String orderNo) {
-        //1.确认当前请求有登录用户和有效订单号
-        if (buyerUserId == null) {
-            throw new BusinessException(ErrorCode.UNAUTHORIZED);
-        }
-        if (orderNo == null || orderNo.isBlank()) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "订单号不能为空");
-        }
-
-        //2.根据订单号查询订单，只允许买家操作支付状态
-        TicketOrder order = ticketOrderMapper.selectOne(
-                new QueryWrapper<TicketOrder>().eq("order_no", orderNo));
-        checkOrderOwner(order, buyerUserId);
+        // 1. 查询并锁定订单，统一校验登录用户和订单归属
+        TicketOrder order = lockOrderForBuyer(buyerUserId, orderNo);
 
         //重复点击支付时直接返回当前订单，不再次修改订单或门票
         if (Integer.valueOf(OrderStatusConstants.PAID).equals(order.getStatus())) {
@@ -193,30 +383,36 @@ public class TicketOrderServiceImpl implements TicketOrderService {
             throw new BusinessException(ErrorCode.CONFLICT, "当前订单状态不能支付");
         }
 
-        //3.将待支付订单改为已支付，并记录支付时间
-        int orderUpdated = ticketOrderMapper.update(
-                null,
-                new LambdaUpdateWrapper<TicketOrder>()
-                        .eq(TicketOrder::getId, order.getId())
-                        .eq(TicketOrder::getStatus, OrderStatusConstants.PENDING_PAYMENT)
-                        .set(TicketOrder::getStatus, OrderStatusConstants.PAID)
-                        .set(TicketOrder::getPaidAt, LocalDateTime.now()));
-        if (orderUpdated != 1) {
+        // 2. 将待支付订单改为已支付，并记录支付时间
+        boolean success = update()
+                .set("status", OrderStatusConstants.PAID)
+                .set("paid_at", LocalDateTime.now())
+                .eq("id", order.getId())
+                .eq("status", OrderStatusConstants.PENDING_PAYMENT)
+                .update();
+        if (!success) {
             throw new BusinessException(ErrorCode.CONFLICT, "订单状态已变化，请刷新后重试");
         }
 
-        //4.把订单内所有待支付门票改为有效门票
-        int ticketsUpdated = ticketMapper.update(
-                null,
-                new LambdaUpdateWrapper<Ticket>()
-                        .eq(Ticket::getOrderId, order.getId())
-                        .eq(Ticket::getStatus, TicketStatusConstants.PENDING_PAYMENT)
-                        .set(Ticket::getStatus, TicketStatusConstants.VALID));
+        // 3. 把订单内所有待支付门票改为有效门票
+        UpdateWrapper<Ticket> ticketUpdate = new UpdateWrapper<Ticket>()
+                .set("status", TicketStatusConstants.VALID)
+                .eq("order_id", order.getId())
+                .eq("status", TicketStatusConstants.PENDING_PAYMENT);
+        int ticketsUpdated = ticketMapper.update(null, ticketUpdate);
         if (ticketsUpdated != order.getQuantity()) {
             throw new BusinessException(ErrorCode.CONFLICT, "订单门票状态异常，支付未完成");
         }
 
-        //5.查询并返回更新后的订单详情
+        // 4. 待支付额度转为已支付额度，累计占用数量不减少
+        int quotaUpdated = buyerQuotaMapper.confirmPayment(
+                order.getSessionId(), buyerUserId, order.getQuantity()
+        );
+        if (quotaUpdated != 1) {
+            throw new BusinessException(ErrorCode.CONFLICT, "买家购票额度异常，支付未完成");
+        }
+
+        // 5. 返回更新后的订单详情
         return Result.ok(loadOrderForBuyer(buyerUserId, orderNo));
     }
 
@@ -226,7 +422,79 @@ public class TicketOrderServiceImpl implements TicketOrderService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<TicketOrderDTO> cancelOrder(Long buyerUserId, String orderNo) {
-        //1.确认当前请求有登录用户和有效订单号
+        // 1. 查询并锁定订单，统一校验登录用户和订单归属
+        TicketOrder order = lockOrderForBuyer(buyerUserId, orderNo);
+
+        //重复点击取消时直接返回当前订单，不重复恢复库存
+        if (Integer.valueOf(OrderStatusConstants.CANCELLED).equals(order.getStatus())) {
+            // 上次数据库已提交但 Redis 回补失败时，可以安全地再次尝试释放。
+            releaseAfterCommit(order);
+            return Result.ok(loadOrderForBuyer(buyerUserId, orderNo));
+        }
+        if (!Integer.valueOf(OrderStatusConstants.PENDING_PAYMENT).equals(order.getStatus())) {
+            throw new BusinessException(ErrorCode.CONFLICT, "当前订单状态不能取消");
+        }
+
+        // 2. 将待支付订单改为已取消，条件更新阻止重复处理
+        LocalDateTime closedAt = LocalDateTime.now();
+        boolean success = update()
+                .set("status", OrderStatusConstants.CANCELLED)
+                .set("closed_at", closedAt)
+                .eq("id", order.getId())
+                .eq("status", OrderStatusConstants.PENDING_PAYMENT)
+                .update();
+        if (!success) {
+            throw new BusinessException(ErrorCode.CONFLICT, "订单状态已变化，请刷新后重试");
+        }
+
+        // 3. 将该订单待支付门票标记为已取消
+        UpdateWrapper<Ticket> ticketUpdate = new UpdateWrapper<Ticket>()
+                .set("status", TicketStatusConstants.CANCELLED)
+                .eq("order_id", order.getId())
+                .eq("status", TicketStatusConstants.PENDING_PAYMENT);
+        int ticketsUpdated = ticketMapper.update(null, ticketUpdate);
+        if (ticketsUpdated != order.getQuantity()) {
+            throw new BusinessException(ErrorCode.CONFLICT, "订单门票状态异常，取消未完成");
+        }
+
+        // 4. 恢复数据库库存，SQL 防止库存超过场次总库存
+        int stockUpdated = eventSessionMapper.increaseStock(
+                order.getSessionId(), order.getQuantity());
+        if (stockUpdated != 1) {
+            throw new BusinessException(ErrorCode.CONFLICT, "恢复场次库存失败");
+        }
+
+        // 5. 释放数据库额度和持票资格；提交后再调用 Lua 释放 Redis 资源
+        int quotaUpdated = buyerQuotaMapper.release(
+                order.getSessionId(), buyerUserId, order.getQuantity()
+        );
+        if (quotaUpdated != 1) {
+            throw new BusinessException(ErrorCode.CONFLICT, "购票资格释放失败");
+        }
+        int claimsDeleted = holderClaimMapper.releaseOrder(order.getId());
+        if (claimsDeleted != order.getQuantity()) {
+            throw new BusinessException(ErrorCode.CONFLICT, "购票资格释放失败");
+        }
+        releaseAfterCommit(order);
+
+        // 6. 返回更新后的订单详情
+        return Result.ok(loadOrderForBuyer(buyerUserId, orderNo));
+    }
+
+    /** 数据库取消提交成功后，再原子释放 Redis 中的全部购票资源。 */
+    private void releaseAfterCommit(TicketOrder order) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                // 数据库确认取消成功后，再归还 Redis 资源，防止取消回滚时误加库存
+                reservationService.release(order, ReservationStatusConstants.CANCELLED);
+            }
+        });
+    }
+
+    /** 统一按场次 -> 订单的顺序加数据库行锁，串行处理同场次的支付/取消。 */
+    private TicketOrder lockOrderForBuyer(Long buyerUserId, String orderNo) {
+        // 1. 支付和取消共用这组校验，买家身份来自登录态
         if (buyerUserId == null) {
             throw new BusinessException(ErrorCode.UNAUTHORIZED);
         }
@@ -234,67 +502,23 @@ public class TicketOrderServiceImpl implements TicketOrderService {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "订单号不能为空");
         }
 
-        //2.查询订单并校验只有下单买家可以取消
-        TicketOrder order = ticketOrderMapper.selectOne(
-                new QueryWrapper<TicketOrder>().eq("order_no", orderNo));
-        checkOrderOwner(order, buyerUserId);
-
-        //重复点击取消时直接返回当前订单，不重复恢复库存
-        if (Integer.valueOf(OrderStatusConstants.CANCELLED).equals(order.getStatus())) {
-            return Result.ok(loadOrderForBuyer(buyerUserId, orderNo));
-        }
-        if (!Integer.valueOf(OrderStatusConstants.PENDING_PAYMENT).equals(order.getStatus())) {
-            throw new BusinessException(ErrorCode.CONFLICT, "当前订单状态不能取消");
-        }
-
-        //3.先将订单从待支付改为已取消；条件更新避免对非待支付订单释放库存
-        LocalDateTime closedAt = LocalDateTime.now();
-        int orderUpdated = ticketOrderMapper.update(
-                null,
-                new LambdaUpdateWrapper<TicketOrder>()
-                        .eq(TicketOrder::getId, order.getId())
-                        .eq(TicketOrder::getStatus, OrderStatusConstants.PENDING_PAYMENT)
-                        .set(TicketOrder::getStatus, OrderStatusConstants.CANCELLED)
-                        .set(TicketOrder::getClosedAt, closedAt));
-        if (orderUpdated != 1) {
-            throw new BusinessException(ErrorCode.CONFLICT, "订单状态已变化，请刷新后重试");
-        }
-
-        //4.将该订单待支付门票标记为已取消
-        int ticketsUpdated = ticketMapper.update(
-                null,
-                new LambdaUpdateWrapper<Ticket>()
-                        .eq(Ticket::getOrderId, order.getId())
-                        .eq(Ticket::getStatus, TicketStatusConstants.PENDING_PAYMENT)
-                        .set(Ticket::getStatus, TicketStatusConstants.CANCELLED));
-        if (ticketsUpdated != order.getQuantity()) {
-            throw new BusinessException(ErrorCode.CONFLICT, "订单门票状态异常，取消未完成");
-        }
-
-        //5.恢复取消订单释放的库存；SQL 防止库存超过场次总库存
-        int stockUpdated = eventSessionMapper.increaseStock(
-                order.getSessionId(), order.getQuantity());
-        if (stockUpdated != 1) {
-            throw new BusinessException(ErrorCode.CONFLICT, "恢复场次库存失败");
-        }
-
-        //6.查询并返回更新后的订单详情
-        return Result.ok(loadOrderForBuyer(buyerUserId, orderNo));
-    }
-
-    /** 校验订单存在，且当前用户是下单买家。 */
-    private void checkOrderOwner(TicketOrder order, Long buyerUserId) {
+        // 2. 查询订单，确认当前用户是下单买家
+        TicketOrder order = query().eq("order_no", orderNo).one();
         if (order == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "订单不存在");
         }
         if (!buyerUserId.equals(order.getBuyerUserId())) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "只有下单人可以操作订单");
         }
+
+        // 3. 先锁场次再锁订单，和下单保持同样的顺序；读取最新状态后处理
+        eventSessionMapper.selectForUpdate(order.getSessionId());
+        return query().eq("id", order.getId()).last("FOR UPDATE").one();
     }
 
     /** 使用已有详情查询组装订单响应。 */
     private TicketOrderDTO loadOrderForBuyer(Long buyerUserId, String orderNo) {
-        TicketOrderDTO order = ticketOrderMapper.queryOrderByOrderNo(buyerUserId, orderNo);
+        TicketOrderDTO order = baseMapper.queryOrderByOrderNo(buyerUserId, orderNo);
         if (order == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "订单不存在");
         }

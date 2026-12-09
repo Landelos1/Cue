@@ -45,10 +45,10 @@ public class TicketOrder implements Serializable {
     private Integer status; // 订单状态码
 
     @TableField("idempotency_key")
-    private String idempotencyKey; // 前端本次请求的唯一键
+    private String idempotencyKey; // 前端本次请求唯一键的 SHA-256 摘要
 
     @TableField("request_hash")
-    private String requestHash; // 下单内容摘要，后续用于校验幂等重试
+    private String requestHash; // 场次和排序后持票人的摘要，用于校验幂等重试
 
     @TableField("pay_deadline")
     private LocalDateTime payDeadline; // 支付截止时间

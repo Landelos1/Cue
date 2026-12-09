@@ -36,4 +36,13 @@ public class RedisConstants {
 
     // 重建锁有效期，单位：秒，防止程序异常后锁一直存在
     public static final Long LOCK_HOT_EVENT_TTL = 30L;
+
+    // 场次可售库存前缀，例如：cue:ticket:stock:1
+    public static final String TICKET_STOCK_KEY = "cue:ticket:stock:";
+
+    public static final String TICKET_BUYER_KEY = "cue:ticket:buyer:"; // Hash：买家累计占用张数
+    public static final String TICKET_HOLDER_KEY = "cue:ticket:holder:"; // Hash：持票人 -> 占用订单号
+    public static final String TICKET_READY_KEY = "cue:ticket:ready:"; // 完整购票数据初始化标记
+    public static final String TICKET_REQUEST_KEY = "cue:ticket:request:"; // 买家 + 幂等键摘要
+    public static final String TICKET_RESERVATION_KEY = "cue:ticket:reservation:"; // 每笔订单的预占记录
 }

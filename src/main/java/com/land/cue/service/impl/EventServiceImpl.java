@@ -8,6 +8,7 @@ import com.land.cue.common.enums.ErrorCode;
 import com.land.cue.common.exception.BusinessException;
 import com.land.cue.dto.EventDTO;
 import com.land.cue.dto.Result;
+import com.land.cue.entity.Event;
 import com.land.cue.mapper.EventMapper;
 import com.land.cue.service.EventService;
 import com.land.cue.utils.CacheClient;
@@ -17,15 +18,17 @@ import com.land.cue.utils.RedisData;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.task.TaskRejectedException;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.Random;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -66,6 +69,8 @@ public class EventServiceImpl implements EventService {
     @Override
     public Result<EventDTO> queryEventById(Long eventId) {
 
+        checkEventId(eventId);
+
         // 1. 判断当前演出是否在热点集合中
         boolean hot = Boolean.TRUE.equals(
                 stringRedisTemplate.opsForSet().isMember(
@@ -81,6 +86,87 @@ public class EventServiceImpl implements EventService {
 
         // 3. 普通演出，沿用原来的缓存查询
         return queryEventWithPassThrough(eventId);
+    }
+
+    /**
+     * 修改演出信息，沿用 HMDP 的“先更新数据库，再删除缓存”。
+     * @param event 包含演出 ID 和需要修改的字段；未传入的字段保持原值
+     * @return 操作结果；最新详情通过查询接口获取
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<Void> updateEvent(Event event) {
+        // 1. 校验演出 ID，以及本次需要修改的分类、名称和状态
+        checkEventId(event == null ? null : event.getId());
+        if (event.getCategoryId() != null && !eventMapper.categoryExists(event.getCategoryId())) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "演出分类不存在");
+        }
+        if (event.getTitle() != null && StrUtil.isBlank(event.getTitle())) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "演出名称不能为空");
+        }
+        if (event.getStatus() != null && (event.getStatus() < EventStatusConstants.DRAFT
+                || event.getStatus() > EventStatusConstants.CANCELLED)) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "演出状态不合法");
+        }
+
+        // 2. 使用 MyBatis-Plus 更新数据库，创建时间不允许修改
+        event.setCreatedAt(null);
+        event.setUpdatedAt(LocalDateTime.now());
+        if (eventMapper.updateById(event) != 1) {
+            throw new BusinessException(ErrorCode.EVENT_NOT_FOUND);
+        }
+
+        // 3. 事务提交成功后删除普通、热点缓存，下一次查询时再回填
+        deleteEventCacheAfterCommit(event.getId(), false);
+        return Result.ok();
+    }
+
+    /**
+     * 删除演出，只允许删除没有场次、关注和关联动态的数据。
+     * @param eventId 演出 ID
+     * @return 操作结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<Void> deleteEvent(Long eventId) {
+        // 1. 检查关联数据；已有场次和订单的演出应停售，不能直接删除
+        checkEventId(eventId);
+        if (eventMapper.hasRelatedData(eventId)) {
+            throw new BusinessException(ErrorCode.CONFLICT, "演出存在场次、关注或关联动态，不能直接删除");
+        }
+
+        // 2. 先删除数据库记录，失败时抛出异常，不执行缓存删除
+        if (eventMapper.deleteById(eventId) != 1) {
+            throw new BusinessException(ErrorCode.EVENT_NOT_FOUND);
+        }
+
+        // 3. 提交成功后删除缓存，并移除已删除演出的热点标记
+        deleteEventCacheAfterCommit(eventId, true);
+        return Result.ok();
+    }
+
+    /** 数据库事务提交成功后才删缓存，避免其他请求在提交前读到旧数据并回填。 */
+    private void deleteEventCacheAfterCommit(Long eventId, boolean deleted) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                stringRedisTemplate.delete(List.of(
+                        RedisConstants.CACHE_EVENT_KEY + eventId,
+                        RedisConstants.CACHE_HOT_EVENT_KEY + eventId
+                ));
+                if (deleted) {
+                    stringRedisTemplate.opsForSet().remove(
+                            RedisConstants.HOT_EVENT_IDS_KEY, eventId.toString());
+                }
+            }
+        });
+    }
+
+    /** 查询、修改和删除共用的演出 ID 校验。 */
+    private void checkEventId(Long eventId) {
+        if (eventId == null || eventId <= 0) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "演出 ID 不合法");
+        }
     }
 
     /**
@@ -137,7 +223,7 @@ public class EventServiceImpl implements EventService {
 
     /**
      * 查询热点演出缓存，并判断是否逻辑过期。
-     * 本步骤先完成读取，后台刷新下一步接入。
+     * 缓存被删除时同步加载；逻辑过期时异步刷新并返回旧数据。
      *
      * @param eventId 演出 ID
      * @return 演出详情
@@ -150,10 +236,26 @@ public class EventServiceImpl implements EventService {
         // 2. 查询热点缓存
         String eventJson = stringRedisTemplate.opsForValue().get(key);
 
-        // 3. 演出被标记为热点，但缓存丢失
-        // 没有缓存不能说明演出不存在，因此不返回 EVENT_NOT_FOUND
+        // 3. 更新后热点缓存已被删除，首次查询获取锁，同步查库并回填
         if (eventJson == null) {
-            return Result.fail("演出信息暂时无法加载，请稍后重试");
+            String lockKey = RedisConstants.LOCK_HOT_EVENT_KEY + eventId;
+            String lockValue = UUID.randomUUID().toString();
+            if (!tryLock(lockKey, lockValue)) {
+                return Result.fail("演出信息正在加载，请稍后重试");
+            }
+            try {
+                // 获取锁后再检查一次，其他请求可能已经完成回填
+                eventJson = stringRedisTemplate.opsForValue().get(key);
+                if (eventJson == null) {
+                    EventDTO event = refreshHotEventCache(eventId, key);
+                    if (event == null) {
+                        throw new BusinessException(ErrorCode.EVENT_NOT_FOUND);
+                    }
+                    return Result.ok(event);
+                }
+            } finally {
+                unlock(lockKey, lockValue);
+            }
         }
 
         // 4. 命中空值缓存，说明之前查询确认过演出不存在
@@ -193,7 +295,7 @@ public class EventServiceImpl implements EventService {
      * @param eventId 演出 ID
      * @param key 热点缓存 key
      */
-    private void refreshHotEventCache(Long eventId, String key) {
+    private EventDTO refreshHotEventCache(Long eventId, String key) {
 
         // 1. 查询数据库，获取最新演出信息
         EventDTO event = eventMapper.queryEventById(
@@ -215,7 +317,7 @@ public class EventServiceImpl implements EventService {
             stringRedisTemplate.opsForValue().set(
                     key, "", ttl, TimeUnit.SECONDS
             );
-            return;
+            return null;
         }
 
        /* // 3. 计算新的逻辑有效期，并增加随机时间
@@ -241,6 +343,13 @@ public class EventServiceImpl implements EventService {
                 RedisConstants.CACHE_HOT_EVENT_TTL,
                 TimeUnit.MINUTES
         );
+        return event;
+    }
+
+    /** 首次加载和后台重建共用同一把锁，避免热点缓存未命中时并发查库。 */
+    private boolean tryLock(String lockKey, String lockValue) {
+        return Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(
+                lockKey, lockValue, RedisConstants.LOCK_HOT_EVENT_TTL, TimeUnit.SECONDS));
     }
 
     /**
@@ -273,14 +382,7 @@ public class EventServiceImpl implements EventService {
         String lockValue = UUID.randomUUID().toString();
 
         // 2. 尝试获取锁：key 不存在时才写入，同时设置有效期
-        boolean locked = Boolean.TRUE.equals(
-                stringRedisTemplate.opsForValue().setIfAbsent(
-                        lockKey,
-                        lockValue,
-                        RedisConstants.LOCK_HOT_EVENT_TTL,
-                        TimeUnit.SECONDS
-                )
-        );
+        boolean locked = tryLock(lockKey, lockValue);
 
         // 3. 获取失败，说明已经有其他任务在重建
         if (!locked) {

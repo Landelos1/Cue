@@ -51,12 +51,6 @@ class TicketPurchaseSetupTest {
             // 维护期间没有购票写入，初始化后库存必须与原数据库可售数相同。
             assertEquals(session.getAvailableStock().toString(), stringRedisTemplate.opsForValue()
                     .get(RedisConstants.TICKET_STOCK_KEY + session.getId()));
-            assertEquals("1", stringRedisTemplate.opsForValue()
-                    .get(RedisConstants.TICKET_READY_KEY + session.getId()));
-            assertEquals("1", stringRedisTemplate.opsForHash()
-                    .get(RedisConstants.TICKET_BUYER_KEY + session.getId(), "_initialized"));
-            assertEquals("1", stringRedisTemplate.opsForHash()
-                    .get(RedisConstants.TICKET_HOLDER_KEY + session.getId(), "_initialized"));
             System.out.printf("Purchase data ready: session=%s, available=%s%n",
                     session.getId(), session.getAvailableStock());
         }

@@ -9,8 +9,10 @@ import com.land.cue.common.exception.BusinessException;
 import com.land.cue.dto.CreateOrderDTO;
 import com.land.cue.dto.Result;
 import com.land.cue.dto.TicketOrderDTO;
+import com.land.cue.dto.TicketOrderMessage;
 import com.land.cue.entity.*;
 import com.land.cue.mapper.*;
+import com.land.cue.producer.TicketOrderProducer;
 import com.land.cue.service.TicketOrderService;
 import com.land.cue.service.TicketReservationService;
 import com.land.cue.utils.EventStatusConstants;
@@ -18,12 +20,8 @@ import com.land.cue.utils.OrderStatusConstants;
 import com.land.cue.utils.ReservationStatusConstants;
 import com.land.cue.utils.TicketStatusConstants;
 import jakarta.annotation.Resource;
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,7 +34,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ExecutionException;
 
 /**
  * 订单业务：校验购票资格、Redis 预占、数据库落单、支付和取消。
@@ -68,29 +66,33 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
     @Resource
     private TicketReservationService reservationService;
 
-    // 后台调用当前 Service 的代理对象，让 saveOrder 上的事务生效。
     @Resource
-    @Lazy
-    private TicketOrderService proxy;
+    private TicketOrderProducer ticketOrderProducer;
 
-    // 一个后台线程 + 一个本地队列；队列里最多等待 1024 个落单任务。
-    private final ThreadPoolTaskExecutor orderExecutor = new ThreadPoolTaskExecutor();
-
-    @PostConstruct
-    public void init() {
-        orderExecutor.setCorePoolSize(1);
-        orderExecutor.setMaxPoolSize(1);
-        orderExecutor.setQueueCapacity(1024);
-        orderExecutor.setThreadNamePrefix("cue-order-");
-        orderExecutor.setWaitForTasksToCompleteOnShutdown(true);
-        orderExecutor.setAwaitTerminationSeconds(30);
-        orderExecutor.initialize();
-    }
-
-    @PreDestroy
-    public void destroy() {
-        orderExecutor.shutdown();
-    }
+    //region 旧版本：本地线程池配置（已切换 Kafka，保留供参考）
+    // 需要恢复时，重新导入 Lazy、ThreadPoolTaskExecutor、PostConstruct 和 PreDestroy。
+    // @Resource
+    // @Lazy
+    // private TicketOrderService proxy; // 通过代理调用 saveOrder，使事务生效
+    //
+    // private final ThreadPoolTaskExecutor orderExecutor = new ThreadPoolTaskExecutor();
+    //
+    // @PostConstruct
+    // public void init() {
+    //     orderExecutor.setCorePoolSize(1);
+    //     orderExecutor.setMaxPoolSize(1);
+    //     orderExecutor.setQueueCapacity(1024);
+    //     orderExecutor.setThreadNamePrefix("cue-order-");
+    //     orderExecutor.setWaitForTasksToCompleteOnShutdown(true);
+    //     orderExecutor.setAwaitTerminationSeconds(30);
+    //     orderExecutor.initialize();
+    // }
+    //
+    // @PreDestroy
+    // public void destroy() {
+    //     orderExecutor.shutdown();
+    // }
+    //endregion
 
     /**
      * 受理购票请求；相同买家、幂等键和请求内容返回同一个订单号。
@@ -112,18 +114,22 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
         Collections.sort(holderUserIds);
         int quantity = holderUserIds.size();
 
-        // 2. 查询本次请求是否已创建订单，避免网络重试重复下单
+        // 2. 优先用 Redis 处理幂等重试，未命中再查询数据库
         // Key 存摘要，避免数据库不区分大小写；持票人排序后再计算请求摘要
         String keyHash = DigestUtil.sha256Hex(idempotencyKey);
         String requestHash = DigestUtil.sha256Hex(sessionId + ":" + CollUtil.join(holderUserIds, ","));
+        // 先查 Redis 幂等记录，重复请求命中后直接返回，不再查询数据库。
+        String cachedOrderNo = reservationService.findRequestOrderNo(buyerUserId, keyHash, requestHash);
+        if (cachedOrderNo != null) {
+            return Result.ok(cachedOrderNo);
+        }
+
+        // Redis 未命中时查询数据库，兼容缓存丢失或历史订单。
         TicketOrder existing = findIdempotentOrder(buyerUserId, keyHash, requestHash);
         if (existing != null) {
+            // 数据库命中后回填 Redis，后续相同请求可以直接返回。
+            reservationService.cacheRequestOrderNo(buyerUserId, keyHash, requestHash, existing.getOrderNo());
             return Result.ok(existing.getOrderNo());
-        }
-        // 首次请求可能仍在排队；从 Redis 返回原订单号，不重复预占或投递。
-        String pendingOrderNo = reservationService.findRequestOrderNo(buyerUserId, keyHash, requestHash);
-        if (pendingOrderNo != null) {
-            return Result.ok(pendingOrderNo);
         }
 
         // 3. 校验场次、售票时间和持票人
@@ -166,36 +172,64 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
         int result = reservationService.reserve(order, holderUserIds, session.getPurchaseLimit());
         if (result == 6) {
             // 并发请求都可能通过第 2 步；Lua 只允许其中一个预占，其他请求取原订单号。
-            pendingOrderNo = reservationService.findRequestOrderNo(buyerUserId, keyHash, requestHash);
-            if (pendingOrderNo != null) {
-                return Result.ok(pendingOrderNo);
+            cachedOrderNo = reservationService.findRequestOrderNo(buyerUserId, keyHash, requestHash);
+            if (cachedOrderNo != null) {
+                return Result.ok(cachedOrderNo);
             }
             throw new BusinessException(ErrorCode.CONFLICT, "下单请求正在处理，请使用相同 Idempotency-Key 重试");
         }
         checkReservationResult(result);
 
-        // 6. 投递本地队列，后台线程执行 saveOrder；后续从这里替换成 Kafka 投递。
+        //region 旧版本：投递本地队列（已切换 Kafka，保留供参考）
+/*        // 6. 投递本地队列，后台线程执行 saveOrder。
         try {
             orderExecutor.execute(() -> handleOrder(order, holderUserIds, session.getPurchaseLimit()));
         } catch (RejectedExecutionException e) {
             // 队列满或正在关闭，任务确定未被接受，可以立即归还资源。
             reservationService.release(order, ReservationStatusConstants.RELEASED);
             throw new BusinessException(ErrorCode.CONFLICT, "下单队列繁忙，请使用相同请求标识重试");
+        }*/
+        //endregion
+        // 6. 组装订单消息，发送给 Kafka
+        TicketOrderMessage message = new TicketOrderMessage(
+                order,
+                holderUserIds,
+                session.getPurchaseLimit()
+        );
+
+        try {
+            // 等待 Kafka 确认消息发送结果
+            ticketOrderProducer.sendOrder(message).get();
+        } catch (InterruptedException e) {
+            // 当前线程被中断时，恢复中断标记
+            Thread.currentThread().interrupt();
+
+            log.error("订单消息发送结果未确认，orderNo={}", order.getOrderNo(), e);
+            throw new BusinessException(
+                    ErrorCode.CONFLICT,
+                    "订单消息发送结果未确认，请记录订单号并核对：" + order.getOrderNo()
+            );
+        } catch (ExecutionException e) {
+            log.error("订单消息发送失败或结果未确认，orderNo={}", order.getOrderNo(), e);
+            throw new BusinessException(
+                    ErrorCode.CONFLICT,
+                    "订单消息发送失败或结果未确认，请记录订单号并核对：" + order.getOrderNo()
+            );
         }
 
-        // 7. 立即返回订单号，数据库写入交给后台；详情仍通过原有 GET 接口查询。
+        // 7. 返回订单号，消费者收到消息后异步创建订单
         return Result.ok(order.getOrderNo());
     }
 
-    /** 后台线程处理队列里的任务，通过代理调用事务方法保存订单。 */
-    private void handleOrder(TicketOrder order, List<Long> holderUserIds, int purchaseLimit) {
-        try {
-            proxy.saveOrder(order, holderUserIds, purchaseLimit);
-        } catch (Exception e) {
-            // 数据库明确回滚时，saveOrder 的事务回调会释放 Redis 预占。
-            log.error("异步下单失败，orderNo={}", order.getOrderNo(), e);
-        }
-    }
+    //region 旧版本：本地队列处理订单（已切换 Kafka，保留供参考）
+    // private void handleOrder(TicketOrder order, List<Long> holderUserIds, int purchaseLimit) {
+    //     try {
+    //         proxy.saveOrder(order, holderUserIds, purchaseLimit);
+    //     } catch (Exception e) {
+    //         log.error("异步下单失败，orderNo={}", order.getOrderNo(), e);
+    //     }
+    // }
+    //endregion
 
     /** 校验基础参数，不操作数据库和 Redis。 */
     private void checkCreateRequest(Long buyerUserId, String idempotencyKey, CreateOrderDTO request) {
@@ -252,8 +286,8 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
     }
 
     /**
-     * 后台线程落单；由队列通过 Spring 代理调用，事务在后台线程中开启。
-     * 失败时整体回滚，再由 releaseOnRollback 释放 Redis，不影响已经返回的 HTTP 请求。
+     * 消费者调用此方法，在事务中保存订单和门票。
+     * 数据库操作失败时回滚，并将异常抛给消费者处理。
      */
     @Override
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
@@ -272,7 +306,7 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
         if (!reservationService.isReserved(order.getOrderNo())) {
             return;
         }
-        releaseOnRollback(order);
+        //releaseOnRollback(order);
 
         // 1. 条件扣库存：available_stock >= quantity 才允许扣减
         if (eventSessionMapper.decreaseStock(sessionId, quantity) != 1) {
@@ -349,8 +383,9 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
         throw new BusinessException(ErrorCode.CONFLICT, "预占结果异常，请使用相同请求标识重试");
     }
 
+    //region 旧版本：数据库回滚后释放预占（保留供参考）
     /** Redis 不会跟随数据库自动回滚，只在数据库明确回滚后释放预占。 */
-    private void releaseOnRollback(TicketOrder order) {
+    /*private void releaseOnRollback(TicketOrder order) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCompletion(int status) {
@@ -363,7 +398,9 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
                 }
             }
         });
-    }
+    }*/
+    //endregion
+
 
     /**
      * 模拟支付：点击支付按钮后，将待支付订单和门票标记为已支付/有效。

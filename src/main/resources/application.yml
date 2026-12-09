@@ -2,15 +2,21 @@ server:
   port: 8081
 
 spring:
+  config:
+    import: classpath:application-kafka.yml
+
   application:
     name: cue-backend
+
   profiles:
     active: dev
+
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://127.0.0.1:3306/ticket_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: ${cue.datasource.password}
+
   data:
     redis:
       host: 192.168.100.128

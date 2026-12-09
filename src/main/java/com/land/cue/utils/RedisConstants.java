@@ -6,7 +6,7 @@ public class RedisConstants {
     public static final Long LOGIN_CODE_TTL = 2L; // 验证码有效期，分钟
 
     public static final String LOGIN_USER_KEY = "cue:login:token:";
-    public static final Long LOGIN_USER_TTL = 30L; // token 空闲有效期，分钟
+    public static final Long LOGIN_USER_TTL = 3000L; // token 空闲有效期，分钟
 
     public static final String USER_NICK_NAME_PREFIX = "Cue_";
 
@@ -42,7 +42,6 @@ public class RedisConstants {
 
     public static final String TICKET_BUYER_KEY = "cue:ticket:buyer:"; // Hash：买家累计占用张数
     public static final String TICKET_HOLDER_KEY = "cue:ticket:holder:"; // Hash：持票人 -> 占用订单号
-    public static final String TICKET_READY_KEY = "cue:ticket:ready:"; // 完整购票数据初始化标记
     public static final String TICKET_REQUEST_KEY = "cue:ticket:request:"; // 买家 + 幂等键摘要
     public static final String TICKET_RESERVATION_KEY = "cue:ticket:reservation:"; // 每笔订单的预占记录
 }

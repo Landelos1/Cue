@@ -15,7 +15,6 @@ local buyerKey = KEYS[2]       -- Hash：买家累计占用张数
 local holderKey = KEYS[3]      -- Hash：持票人对应的占用订单号
 local requestKey = KEYS[4]     -- Hash：本次请求记录
 local reservationKey = KEYS[5] -- Hash：本订单的预占记录
-local readyKey = KEYS[6]       -- String：初始化标记
 
 -- 3. 校验购买数量和持票人，下面通过所有校验之后才修改资源
 if not quantity or quantity < 1 or quantity ~= math.floor(quantity)
@@ -47,14 +46,7 @@ if previousHash then
     -- RELEASED 表示上次创建已回滚并释放，允许同内容重新尝试
 end
 
--- 5. 检查完整购票数据是否已经初始化
-if redis.call('get', readyKey) ~= '1' then
-    return 1
-end
-if redis.call('hget', buyerKey, '_initialized') ~= '1'
-        or redis.call('hget', holderKey, '_initialized') ~= '1' then
-    return 1
-end
+-- 5. 检查库存是否已经预热；买家和持票记录由首次成功预占时自动创建
 local stock = tonumber(redis.call('get', stockKey))
 if not stock then
     return 1

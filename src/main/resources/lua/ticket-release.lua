@@ -40,7 +40,10 @@ end
 
 -- 7. 归还库存、买家额度和持票资格，并记录已释放状态
 redis.call('incrby', stockKey, quantity)
-redis.call('hincrby', buyerKey, buyerId, -quantity)
+local remaining = redis.call('hincrby', buyerKey, buyerId, -quantity)
+if remaining == 0 then
+    redis.call('hdel', buyerKey, buyerId) -- 已无占用时删除该买家记录
+end
 for _, holderId in ipairs(holderIds) do
     redis.call('hdel', holderKey, holderId)
 end

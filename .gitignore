@@ -1,5 +1,6 @@
 target/
 /src/main/resources/application-dev.yml
+/src/main/resources/application-kafka.yml
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

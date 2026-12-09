@@ -71,7 +71,7 @@ public class TicketReservationService {
     }
 
     /**
-     * 手动初始化完整购票数据。已有初始化标记时不覆盖正在使用的数据。
+     * 手动预热场次库存，已有库存时不覆盖正在使用的数据。
      * 从数据库恢复历史订单的额度、持票人和预占记录，不能把已购数量清零。
      * 初始化/重建期间应暂停该场次购票；普通请求不自动重建库存。
      */
@@ -82,13 +82,9 @@ public class TicketReservationService {
         if (session == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "场次不存在");
         }
-        // 2. 已经初始化过就直接返回，避免覆盖正在使用的库存和购票记录
-        String readyKey = RedisConstants.TICKET_READY_KEY + sessionId;
+        // 2. 已有库存就直接返回，避免重复预热把预占库存覆盖回去
         String stockKey = RedisConstants.TICKET_STOCK_KEY + sessionId;
-        if ("1".equals(stringRedisTemplate.opsForValue().get(readyKey))) {
-            if (!Boolean.TRUE.equals(stringRedisTemplate.hasKey(stockKey))) {
-                throw new BusinessException(ErrorCode.CONFLICT, "场次库存丢失，需要暂停购票后核对恢复");
-            }
+        if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(stockKey))) {
             return;
         }
 
@@ -121,14 +117,11 @@ public class TicketReservationService {
             holderIds.add(ticket.getHolderUserId().toString());
         }
 
-        // 6. 准备买家累计张数和持票资格两个 Hash，保留标记以识别数据是否完整
+        // 6. 有历史订单才恢复买家和持票记录；新场次的 Hash 由下单 Lua 自动创建
         String buyerKey = RedisConstants.TICKET_BUYER_KEY + sessionId;
         String holderKey = RedisConstants.TICKET_HOLDER_KEY + sessionId;
         Map<String, String> buyers = new LinkedHashMap<>();
         Map<String, String> holders = new LinkedHashMap<>();
-        // Redis 空 Hash 不会存在，保留这个字段，尚无人购买时也能校验初始化状态
-        buyers.put("_initialized", "1");
-        holders.put("_initialized", "1");
         for (TicketOrder order : orders) {
             String buyerId = order.getBuyerUserId().toString();
             int bought = Integer.parseInt(buyers.getOrDefault(buyerId, "0"));
@@ -150,17 +143,21 @@ public class TicketReservationService {
             saveExistingReservation(order, holderIds);
         }
 
-        // 7. 写入完整购票数据，库存取数据库当前可售数，不取场次总票数
+        // 7. 恢复历史购票数据；没有历史订单时不创建空 Hash
         stringRedisTemplate.delete(List.of(buyerKey, holderKey));
-        stringRedisTemplate.opsForHash().putAll(buyerKey, buyers);
-        stringRedisTemplate.opsForHash().putAll(holderKey, holders);
-        stringRedisTemplate.opsForValue().set(stockKey, session.getAvailableStock().toString());
+        if (!buyers.isEmpty()) {
+            stringRedisTemplate.opsForHash().putAll(buyerKey, buyers);
+        }
+        if (!holders.isEmpty()) {
+            stringRedisTemplate.opsForHash().putAll(holderKey, holders);
+        }
 
-        // 8. 数据库提交后才设置就绪标记，Lua 看到标记后才能接受新购买
+        // 8. 数据库提交后最后写库存，Lua 查到库存后才允许购买
+        // 使用数据库当前可售数，不能用总票数覆盖已经售出的部分
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                stringRedisTemplate.opsForValue().set(readyKey, "1");
+                stringRedisTemplate.opsForValue().set(stockKey, session.getAvailableStock().toString());
             }
         });
     }
@@ -170,15 +167,14 @@ public class TicketReservationService {
      * @return 0 成功；1 未初始化；2 库存不足；3 数量错误；4 超限；5 持票人重复；6 处理中；7 幂等冲突
      */
     public int reserve(TicketOrder order, List<Long> holderIds, int purchaseLimit) {
-        // 1. 准备脚本需要的 Key，顺序对应 Lua 中的 KEYS[1]～KEYS[6]
+        // 1. 准备脚本需要的 Key，顺序对应 Lua 中的 KEYS[1]～KEYS[5]
         Long sessionId = order.getSessionId();
         List<String> keys = List.of(
                 RedisConstants.TICKET_STOCK_KEY + sessionId,  // 库存
                 RedisConstants.TICKET_BUYER_KEY + sessionId,  // 买家累计张数
                 RedisConstants.TICKET_HOLDER_KEY + sessionId, // 持票资格
                 requestKey(order),                          // 本次请求记录
-                reservationKey(order.getOrderNo()),          // 本订单预占记录
-                RedisConstants.TICKET_READY_KEY + sessionId  // 初始化标记
+                reservationKey(order.getOrderNo())           // 本订单预占记录
         );
 
         // 2. 持票人 ID 转成字符串，再序列化为 JSON，避免 Lua 数字精度丢失
@@ -206,10 +202,10 @@ public class TicketReservationService {
         return result.intValue();
     }
 
-    /** 同一次请求还在排队时，从 Redis 找到首次生成的订单号。 */
+    /** 查询 Redis 中已有请求对应的订单号；命中后无需再查数据库。 */
     public String findRequestOrderNo(Long buyerId, String keyHash, String requestHash) {
         Map<Object, Object> request = stringRedisTemplate.opsForHash().entries(
-                RedisConstants.TICKET_REQUEST_KEY + buyerId + ":" + keyHash);
+                requestKey(buyerId, keyHash));
         if (request.isEmpty()) {
             return null;
         }
@@ -221,6 +217,15 @@ public class TicketReservationService {
         }
         Object orderNo = request.get("orderNo");
         return orderNo == null ? null : orderNo.toString();
+    }
+
+    /** 数据库命中幂等订单后回填 Redis，避免后续重试重复查询数据库。 */
+    public void cacheRequestOrderNo(Long buyerId, String keyHash, String requestHash, String orderNo) {
+        stringRedisTemplate.opsForHash().putAll(requestKey(buyerId, keyHash), Map.of(
+                "requestHash", requestHash,
+                "orderNo", orderNo,
+                "state", ReservationStatusConstants.RESERVED
+        ));
     }
 
     /** 落库之前确认资源仍在占用，已释放的迟到任务直接跳过。 */
@@ -275,7 +280,11 @@ public class TicketReservationService {
         if (key == null) {
             key = "legacy:" + order.getOrderNo();
         }
-        return RedisConstants.TICKET_REQUEST_KEY + order.getBuyerUserId() + ":" + key;
+        return requestKey(order.getBuyerUserId(), key);
+    }
+
+    private static String requestKey(Long buyerId, String keyHash) {
+        return RedisConstants.TICKET_REQUEST_KEY + buyerId + ":" + keyHash;
     }
 
     /** 初始化时，给已有订单补齐 Redis 预占记录，之后才能按订单安全取消。 */

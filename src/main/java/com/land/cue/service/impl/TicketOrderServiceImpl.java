@@ -37,7 +37,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 
 /**
- * 订单业务：校验购票资格、Redis 预占、数据库落单、支付和取消。
+ * 订单业务：校验购票资格、Redis 预占、数据库落单、支付、取消和超时关闭。
  * 单表操作使用 MyBatis-Plus；事务内写入失败时抛出异常，让数据库回滚。
  */
 @Slf4j
@@ -420,10 +420,18 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
             throw new BusinessException(ErrorCode.CONFLICT, "当前订单状态不能支付");
         }
 
+        // 到达支付期限即禁止支付，不能利用定时任务尚未扫描到的间隙继续支付
+        LocalDateTime now = LocalDateTime.now();
+        if (hasExpired(order, now)) {
+            closeOrder(order, OrderStatusConstants.EXPIRED);
+            // 这里返回失败而不抛异常，确保上面的关闭操作正常提交，不被事务回滚
+            return Result.fail("订单已超时，请重新下单");
+        }
+
         // 2. 将待支付订单改为已支付，并记录支付时间
         boolean success = update()
                 .set("status", OrderStatusConstants.PAID)
-                .set("paid_at", LocalDateTime.now())
+                .set("paid_at", now)
                 .eq("id", order.getId())
                 .eq("status", OrderStatusConstants.PENDING_PAYMENT)
                 .update();
@@ -462,8 +470,9 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
         // 1. 查询并锁定订单，统一校验登录用户和订单归属
         TicketOrder order = lockOrderForBuyer(buyerUserId, orderNo);
 
-        //重复点击取消时直接返回当前订单，不重复恢复库存
-        if (Integer.valueOf(OrderStatusConstants.CANCELLED).equals(order.getStatus())) {
+        // 已取消或已超时的订单不重复恢复数据库库存，Redis 释放脚本也支持重复调用
+        if (Integer.valueOf(OrderStatusConstants.CANCELLED).equals(order.getStatus())
+                || Integer.valueOf(OrderStatusConstants.EXPIRED).equals(order.getStatus())) {
             // 上次数据库已提交但 Redis 回补失败时，可以安全地再次尝试释放。
             releaseAfterCommit(order);
             return Result.ok(loadOrderForBuyer(buyerUserId, orderNo));
@@ -472,10 +481,50 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
             throw new BusinessException(ErrorCode.CONFLICT, "当前订单状态不能取消");
         }
 
-        // 2. 将待支付订单改为已取消，条件更新阻止重复处理
+        // 2. 已到支付期限的记录为超时，主动提前取消的记录为取消
+        int status = hasExpired(order, LocalDateTime.now())
+                ? OrderStatusConstants.EXPIRED : OrderStatusConstants.CANCELLED;
+        closeOrder(order, status);
+
+        // 3. 返回更新后的订单详情
+        return Result.ok(loadOrderForBuyer(buyerUserId, orderNo));
+    }
+
+    /**
+     * 关闭超时订单。每笔订单单独开启事务，一笔失败不影响其他订单。
+     * 定时任务通过注入的 Service 代理调用，不能用 this 调用绕过事务。
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void closeExpiredOrder(String orderNo) {
+        // 1. 扫描结果只作为候选，取得行锁后重新读取最新订单状态
+        TicketOrder order = query().eq("order_no", orderNo).one();
+        if (order == null) {
+            return;
+        }
+        order = lockOrder(order);
+
+        // 2. 支付或取消可能已经完成，重复扫描和多个实例执行时直接跳过
+        if (!Integer.valueOf(OrderStatusConstants.PENDING_PAYMENT).equals(order.getStatus())
+                || !hasExpired(order, LocalDateTime.now())) {
+            return;
+        }
+
+        // 3. 复用取消订单的资源释放逻辑，订单状态记为“已超时”
+        closeOrder(order, OrderStatusConstants.EXPIRED);
+    }
+
+    /** 到达支付截止时间即超时；兼容没有截止时间的历史订单。 */
+    private boolean hasExpired(TicketOrder order, LocalDateTime now) {
+        return order.getPayDeadline() != null && !now.isBefore(order.getPayDeadline());
+    }
+
+    /** 手动取消和超时关闭共用；调用前必须锁定订单并确认仍为待支付。 */
+    private void closeOrder(TicketOrder order, int status) {
+        // 1. 条件更新订单状态，保存关闭时间，防止重复处理
         LocalDateTime closedAt = LocalDateTime.now();
         boolean success = update()
-                .set("status", OrderStatusConstants.CANCELLED)
+                .set("status", status)
                 .set("closed_at", closedAt)
                 .eq("id", order.getId())
                 .eq("status", OrderStatusConstants.PENDING_PAYMENT)
@@ -484,26 +533,26 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
             throw new BusinessException(ErrorCode.CONFLICT, "订单状态已变化，请刷新后重试");
         }
 
-        // 3. 将该订单待支付门票标记为已取消
+        // 2. 超时订单的门票同样置为已取消，不再具有入场资格
         UpdateWrapper<Ticket> ticketUpdate = new UpdateWrapper<Ticket>()
                 .set("status", TicketStatusConstants.CANCELLED)
                 .eq("order_id", order.getId())
                 .eq("status", TicketStatusConstants.PENDING_PAYMENT);
         int ticketsUpdated = ticketMapper.update(null, ticketUpdate);
         if (ticketsUpdated != order.getQuantity()) {
-            throw new BusinessException(ErrorCode.CONFLICT, "订单门票状态异常，取消未完成");
+            throw new BusinessException(ErrorCode.CONFLICT, "订单门票状态异常，关闭未完成");
         }
 
-        // 4. 恢复数据库库存，SQL 防止库存超过场次总库存
+        // 3. 恢复数据库库存，SQL 防止库存超过场次总库存
         int stockUpdated = eventSessionMapper.increaseStock(
                 order.getSessionId(), order.getQuantity());
         if (stockUpdated != 1) {
             throw new BusinessException(ErrorCode.CONFLICT, "恢复场次库存失败");
         }
 
-        // 5. 释放数据库额度和持票资格；提交后再调用 Lua 释放 Redis 资源
+        // 4. 释放数据库额度和持票资格；任一步失败都会回滚整个关闭事务
         int quotaUpdated = buyerQuotaMapper.release(
-                order.getSessionId(), buyerUserId, order.getQuantity()
+                order.getSessionId(), order.getBuyerUserId(), order.getQuantity()
         );
         if (quotaUpdated != 1) {
             throw new BusinessException(ErrorCode.CONFLICT, "购票资格释放失败");
@@ -512,24 +561,22 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
         if (claimsDeleted != order.getQuantity()) {
             throw new BusinessException(ErrorCode.CONFLICT, "购票资格释放失败");
         }
+        // 5. 数据库提交成功后再释放 Redis，避免事务回滚却已归还库存
         releaseAfterCommit(order);
-
-        // 6. 返回更新后的订单详情
-        return Result.ok(loadOrderForBuyer(buyerUserId, orderNo));
     }
 
-    /** 数据库取消提交成功后，再原子释放 Redis 中的全部购票资源。 */
+    /** 数据库取消或超时关闭提交成功后，再原子释放 Redis 中的全部购票资源。 */
     private void releaseAfterCommit(TicketOrder order) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                // 数据库确认取消成功后，再归还 Redis 资源，防止取消回滚时误加库存
+                // 取消和超时都沿用 CANCELLED 释放标记，同一幂等键仍返回原订单号
                 reservationService.release(order, ReservationStatusConstants.CANCELLED);
             }
         });
     }
 
-    /** 统一按场次 -> 订单的顺序加数据库行锁，串行处理同场次的支付/取消。 */
+    /** 支付、取消接口共用的身份校验，买家必须来自登录态。 */
     private TicketOrder lockOrderForBuyer(Long buyerUserId, String orderNo) {
         // 1. 支付和取消共用这组校验，买家身份来自登录态
         if (buyerUserId == null) {
@@ -548,7 +595,11 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
             throw new BusinessException(ErrorCode.FORBIDDEN, "只有下单人可以操作订单");
         }
 
-        // 3. 先锁场次再锁订单，和下单保持同样的顺序；读取最新状态后处理
+        return lockOrder(order);
+    }
+
+    /** 支付、取消、超时关闭统一按“场次 -> 订单”加锁，避免交叉执行和重复回补。 */
+    private TicketOrder lockOrder(TicketOrder order) {
         eventSessionMapper.selectForUpdate(order.getSessionId());
         return query().eq("id", order.getId()).last("FOR UPDATE").one();
     }

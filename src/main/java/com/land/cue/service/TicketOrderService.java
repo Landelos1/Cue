@@ -21,4 +21,7 @@ public interface TicketOrderService extends IService<TicketOrder> {
 
     /** 取消当前买家的待支付订单，并释放该订单占用的场次库存。 */
     Result<TicketOrderDTO> cancelOrder(Long buyerUserId, String orderNo);
+
+    /** 定时任务调用：锁定订单后再次检查期限，只关闭已超时的待支付订单。 */
+    void closeExpiredOrder(String orderNo);
 }

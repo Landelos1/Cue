@@ -12,6 +12,11 @@ public class RedisConstants {
     public static final String USER_PROFILE_KEY = "cue:cache:user:profile:";
     public static final Long USER_PROFILE_TTL = 30L; // 用户资料缓存有效期，分钟
 
+    // 持票人手机号查询限流；按当前登录用户计数，避免批量枚举账号
+    public static final String USER_LOOKUP_LIMIT_KEY = "cue:limit:user:lookup:";
+    public static final long USER_LOOKUP_LIMIT_TTL_SECONDS = 60L;
+    public static final long USER_LOOKUP_MAX_REQUESTS = 20L;
+
     public static final String USER_NICK_NAME_PREFIX = "Cue_";
 
     // 演出详情缓存前缀，实际 key 例如：cue:cache:event:1

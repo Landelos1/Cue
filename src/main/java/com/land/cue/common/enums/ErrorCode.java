@@ -13,6 +13,7 @@ public enum ErrorCode {
     NOT_FOUND(HttpStatus.NOT_FOUND, "请求资源不存在"), // 查询的业务数据不存在
     EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "演出不存在"), // 查询的演出不存在
     CONFLICT(HttpStatus.CONFLICT, "请求与当前资源状态冲突"), // 库存、重复操作等业务冲突
+    TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "请求过于频繁"), // 查询超过频率限制
     UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "图片上传失败，请稍后重试"); // 文件读取或 OSS 上传失败
 
 

@@ -1,5 +1,6 @@
 package com.land.cue.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,9 +17,12 @@ import java.util.List;
 @AllArgsConstructor
 public class TicketOrderDTO {
 
+    @JsonIgnore
     private Long id; // 数据库订单 ID
     private String orderNo; // 对外订单号
-    private Long buyerUserId; // 下单用户 ID
+    @JsonIgnore
+    private Long buyerUserId; // 下单用户 ID，不直接返回给前端
+    private Boolean buyer; // 当前登录用户是否为下单人
     private Long eventId; // 演出 ID
     private String eventTitle; // 演出名称
     private Long sessionId; // 场次 ID

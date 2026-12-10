@@ -10,6 +10,7 @@ import com.land.cue.common.enums.ErrorCode;
 import com.land.cue.common.exception.BusinessException;
 import com.land.cue.dto.LoginFormDTO;
 import com.land.cue.dto.Result;
+import com.land.cue.dto.TicketHolderDTO;
 import com.land.cue.dto.UserDTO;
 import com.land.cue.entity.User;
 import com.land.cue.mapper.UserMapper;
@@ -247,5 +248,45 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             result.setIcon(icon.trim());
         }
         return Result.ok(result);
+    }
+
+    /**
+     * 按完整手机号查找已注册持票人；每个登录用户每分钟最多查询 20 次。
+     */
+    @Override
+    public Result<TicketHolderDTO> lookupTicketHolder(String phone) {
+        if (phone == null || !phone.matches("^1[3-9]\\d{9}$")) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "请输入完整的 11 位手机号");
+        }
+
+        // 按登录用户限流，避免利用查询接口批量枚举注册账号。
+        String limitKey = RedisConstants.USER_LOOKUP_LIMIT_KEY + UserHolder.getUserId();
+        Long count = stringRedisTemplate.opsForValue().increment(limitKey);
+        if (count != null && count == 1L) {
+            stringRedisTemplate.expire(
+                    limitKey,
+                    RedisConstants.USER_LOOKUP_LIMIT_TTL_SECONDS,
+                    TimeUnit.SECONDS);
+        }
+        if (count == null || count > RedisConstants.USER_LOOKUP_MAX_REQUESTS) {
+            throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS, "查询过于频繁，请稍后再试");
+        }
+
+        // 只查询选择页面需要的字段，不加载密码等无关信息。
+        User user = query()
+                .select("id", "phone", "nick_name", "icon")
+                .eq("phone", phone)
+                .one();
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "未找到该手机号对应的已注册用户");
+        }
+
+        TicketHolderDTO holder = new TicketHolderDTO();
+        holder.setUserId(user.getId());
+        holder.setNickName(user.getNickName());
+        holder.setIcon(user.getIcon());
+        holder.setMaskedPhone(user.getPhone().substring(0, 3)
+                + "****" + user.getPhone().substring(7));
+        return Result.ok(holder);
     }
 }

@@ -36,6 +36,7 @@ public class MvcConfig implements WebMvcConfigurer {
                         "/user/me",
                         "/user/logout",
                         "/v1/users/me/**",
+                        "/v1/users/ticket-holder",
                         "/v1/orders/**",
                         "/v1/follows/**",
                         "/v1/events/*/follow",

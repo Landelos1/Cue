@@ -9,6 +9,7 @@
         <id property="id" column="order_id"/>
         <result property="orderNo" column="order_no"/>
         <result property="buyerUserId" column="buyer_user_id"/>
+        <result property="buyer" column="is_buyer"/>
         <result property="eventId" column="event_id"/>
         <result property="eventTitle" column="event_title"/>
         <result property="sessionId" column="session_id"/>
@@ -25,6 +26,8 @@
                     notNullColumn="ticket_id">
             <id property="id" column="ticket_id"/>
             <result property="holderUserId" column="holder_user_id"/>
+            <result property="holderNickname" column="holder_nickname"/>
+            <result property="maskedPhone" column="holder_masked_phone"/>
             <result property="status" column="ticket_status"/>
         </collection>
     </resultMap>
@@ -34,6 +37,7 @@
             o.id AS order_id,
             o.order_no,
             o.buyer_user_id,
+            CASE WHEN o.buyer_user_id = #{userId} THEN TRUE ELSE FALSE END AS is_buyer,
             e.id AS event_id,
             e.title AS event_title,
             s.id AS session_id,
@@ -54,6 +58,11 @@
             o.pay_deadline,
             t.id AS ticket_id,
             t.holder_user_id,
+            holder.nick_name AS holder_nickname,
+            CASE WHEN holder.phone IS NOT NULL
+                THEN CONCAT(LEFT(holder.phone, 3), '****', RIGHT(holder.phone, 4))
+                ELSE NULL
+            END AS holder_masked_phone,
             CASE t.status
                 WHEN 0 THEN 'PENDING_PAYMENT'
                 WHEN 1 THEN 'VALID'
@@ -69,6 +78,7 @@
         LEFT JOIN tb_ticket t
             ON t.order_id = o.id
            AND (o.buyer_user_id = #{userId} OR t.holder_user_id = #{userId})
+        LEFT JOIN tb_user holder ON holder.id = t.holder_user_id
         WHERE o.buyer_user_id = #{userId}
            OR EXISTS (
                 SELECT 1
@@ -86,6 +96,7 @@
             o.id AS order_id,
             o.order_no,
             o.buyer_user_id,
+            CASE WHEN o.buyer_user_id = #{userId} THEN TRUE ELSE FALSE END AS is_buyer,
             e.id AS event_id,
             e.title AS event_title,
             s.id AS session_id,
@@ -106,6 +117,11 @@
             o.pay_deadline,
             t.id AS ticket_id,
             t.holder_user_id,
+            holder.nick_name AS holder_nickname,
+            CASE WHEN holder.phone IS NOT NULL
+                THEN CONCAT(LEFT(holder.phone, 3), '****', RIGHT(holder.phone, 4))
+                ELSE NULL
+            END AS holder_masked_phone,
             CASE t.status
                 WHEN 0 THEN 'PENDING_PAYMENT'
                 WHEN 1 THEN 'VALID'
@@ -121,6 +137,7 @@
         LEFT JOIN tb_ticket t
             ON t.order_id = o.id
            AND (o.buyer_user_id = #{userId} OR t.holder_user_id = #{userId})
+        LEFT JOIN tb_user holder ON holder.id = t.holder_user_id
         WHERE o.order_no = #{orderNo}
           AND (
                 o.buyer_user_id = #{userId}

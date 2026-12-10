@@ -38,6 +38,7 @@ FeedService.queryFeed
 - 点赞：先锁动态，再检查数据库点赞关系；关系与计数一起更新，提交后同步 Redis ZSet，score 为点赞时间。PUT 和 DELETE 各自幂等，不采用自动取反。
 - 关注：保存数据库关系，提交后同步 Redis Set。禁止关注自己；前端不能指定“当前关注者”。
 - 评论：先锁动态，再保存评论、修改评论数；删除只允许本人操作，重复删除不重复减计数。
+- 删除动态：动态采用软删除，同时删除 `tb_event_post_media` 中的图片地址记录；OSS 文件按当前策略保留。
 - `EventPost` 和 `EventPostComment` 已能承载请求和展示字段，额外字段用 `@TableField(exist=false)`，没有再为每个接口创建 DTO。`ScrollResult` 专门承载实体没有的分页游标。
 
 ## 4. 当前边界

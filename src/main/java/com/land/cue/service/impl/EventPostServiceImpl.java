@@ -194,8 +194,16 @@ public class EventPostServiceImpl extends ServiceImpl<EventPostMapper, EventPost
         if (!userId.equals(post.getUserId())) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "只能删除自己的动态");
         }
-        // 软删除后所有公开查询都会过滤，不需要遍历所有粉丝的收件箱删 ID
-        update().set("status", CommunityConstants.DELETED).eq("id", postId).update();
+        // 1. 软删除动态，Feed 中已有的 ID 不需要遍历所有粉丝收件箱清理
+        boolean deleted = update().set("status", CommunityConstants.DELETED)
+                .eq("id", postId)
+                .update();
+        if (!deleted) {
+            throw new BusinessException(ErrorCode.CONFLICT, "删除动态失败");
+        }
+
+        // 2. 删除数据库中的图片地址；OSS 文件按当前策略保留
+        mediaMapper.deleteByPostId(postId);
         return Result.ok();
     }
 

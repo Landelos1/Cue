@@ -1,0 +1,15 @@
+# 复制为 application-dev.yml，并在本地环境变量中设置对应值。
+cue:
+  datasource:
+    password: ${CUE_DB_PASSWORD}
+  redis:
+    password: ${CUE_REDIS_PASSWORD:}
+  aliyun:
+    oss:
+      access-key-id: ${CUE_OSS_ACCESS_KEY_ID}
+      access-key-secret: ${CUE_OSS_ACCESS_KEY_SECRET}
+
+# 本地开发时从控制台查看模拟短信验证码。
+logging:
+  level:
+    com.land.cue.service.impl.UserServiceImpl: debug

@@ -1,40 +1,45 @@
-target/
-/src/main/resources/application-dev.yml
-/src/main/resources/application-kafka.yml
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# 本地私有配置
+**/application-dev.yml
+**/application-kafka.yml
+**/application-prod.yml
+**/application-local.yml
+**/.env
+**/.env.local
+**/.env.*.local
+*.pem
+*.key
+*.p12
+*.pfx
 
-### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
+# 构建产物和运行数据
+**/target/
+**/node_modules/
+**/dist/
+**/logs/
+**/temp/
+*.log
+*.pid
+
+# IDE 和操作系统文件
+**/.idea/
+**/.vscode/
 *.iml
+*.iws
 *.ipr
-
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-
-### Mac OS ###
 .DS_Store
+Thumbs.db
+
+# 本地设计预览和历史备份
+**/theme-preview-*.png
+**/*-backup-*/
+*.bak
+
+# Nginx 部署配置和错误页面
+/Frontend/nginx-1.18.0/*
+!/Frontend/nginx-1.18.0/conf/
+!/Frontend/nginx-1.18.0/html/
+/Frontend/nginx-1.18.0/conf/*
+!/Frontend/nginx-1.18.0/conf/nginx.conf
+!/Frontend/nginx-1.18.0/conf/mime.types
+/Frontend/nginx-1.18.0/html/*
+!/Frontend/nginx-1.18.0/html/50x.html

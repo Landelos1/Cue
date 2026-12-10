@@ -10,6 +10,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.Objects;
 
@@ -54,6 +56,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(Result.fail(errorMsg));
+    }
+
+    /** 文件超限时，在进入 Controller 前也能返回统一响应。 */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Result<Void>> handleUploadSize(MaxUploadSizeExceededException exception) {
+        return ResponseEntity
+                .status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(Result.fail("上传内容过大，单张图片不能超过 5MB"));
+    }
+
+    /** 上传表单缺少 file 等必要参数时，返回参数错误。 */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Result<Void>> handleMissingFile(MissingServletRequestPartException exception) {
+        return ResponseEntity.badRequest()
+                .body(Result.fail("缺少上传文件参数：" + exception.getRequestPartName()));
     }
 
     /** 记录未预期异常的完整日志，对前端只返回通用错误提示。 */

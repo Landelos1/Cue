@@ -8,10 +8,12 @@ import com.land.cue.common.exception.BusinessException;
 import com.land.cue.dto.Result;
 import com.land.cue.entity.Event;
 import com.land.cue.entity.EventPost;
+import com.land.cue.entity.EventPostMedia;
 import com.land.cue.entity.Follow;
 import com.land.cue.mapper.EventMapper;
 import com.land.cue.mapper.EventPostLikeMapper;
 import com.land.cue.mapper.EventPostMapper;
+import com.land.cue.mapper.EventPostMediaMapper;
 import com.land.cue.mapper.FollowMapper;
 import com.land.cue.service.EventPostService;
 import com.land.cue.utils.*;
@@ -23,7 +25,12 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** 动态发布、查询、删除、点赞；评论和 Feed 的读取由各自的业务类处理。 */
 @Service
@@ -36,11 +43,14 @@ public class EventPostServiceImpl extends ServiceImpl<EventPostMapper, EventPost
     private StringRedisTemplate stringRedisTemplate;
     @Resource
     private FollowMapper followMapper;
+    @Resource
+    private EventPostMediaMapper mediaMapper;
 
     @Override
     public Result<List<EventPost>> queryHotPosts(int current, int limit) {
         Page<EventPost> page = new Page<>(current, limit);
         List<EventPost> posts = baseMapper.queryHotPosts(page, viewerId());
+        fillMediaUrls(posts);
         fillLikeStatus(posts);
         return Result.ok(posts, page.getTotal());
     }
@@ -60,6 +70,7 @@ public class EventPostServiceImpl extends ServiceImpl<EventPostMapper, EventPost
             return List.of();
         }
         List<EventPost> posts = baseMapper.queryByIds(ids, viewerId(), followingOnly);
+        fillMediaUrls(posts);
         fillLikeStatus(posts);
         return posts;
     }
@@ -77,7 +88,8 @@ public class EventPostServiceImpl extends ServiceImpl<EventPostMapper, EventPost
             }
         }
 
-        // 2. 只接收正文、演出 ID；作者、计数、状态由服务端填写，忽略伪造字段
+        // 2. 只接收正文、演出 ID 和已上传图片 URL；作者、计数、状态由服务端填写
+        List<String> mediaUrls = normalizeMediaUrls(request.getMediaUrls());
         EventPost post = new EventPost();
         post.setUserId(userId);
         post.setEventId(request.getEventId());
@@ -91,7 +103,10 @@ public class EventPostServiceImpl extends ServiceImpl<EventPostMapper, EventPost
             throw new BusinessException(ErrorCode.CONFLICT, "发布动态失败");
         }
 
-        // 3. 提交后再推送，避免粉丝拿到尚未提交或已回滚的动态 ID
+        // 3. 动态和图片在同一个事务中保存，任一部分失败都会一起回滚
+        saveMedia(post.getId(), mediaUrls);
+
+        // 4. 提交后再推送，避免粉丝拿到尚未提交或已回滚的动态 ID
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
@@ -99,6 +114,62 @@ public class EventPostServiceImpl extends ServiceImpl<EventPostMapper, EventPost
             }
         });
         return Result.ok(post.getId());
+    }
+
+    /** 校验图片地址并保留前端提交的顺序。 */
+    private List<String> normalizeMediaUrls(List<String> mediaUrls) {
+        if (mediaUrls == null || mediaUrls.isEmpty()) {
+            return List.of();
+        }
+        if (mediaUrls.size() > CommunityConstants.MAX_MEDIA_COUNT) {
+            throw new BusinessException(
+                    ErrorCode.INVALID_REQUEST,
+                    "一条动态最多上传 " + CommunityConstants.MAX_MEDIA_COUNT + " 张图片");
+        }
+
+        Set<String> uniqueUrls = new LinkedHashSet<>();
+        for (String mediaUrl : mediaUrls) {
+            if (mediaUrl == null || mediaUrl.isBlank() || mediaUrl.length() > 512
+                    || (!mediaUrl.startsWith("http://") && !mediaUrl.startsWith("https://"))) {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST, "图片地址不合法");
+            }
+            uniqueUrls.add(mediaUrl.trim());
+        }
+        if (uniqueUrls.size() != mediaUrls.size()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "动态图片不能重复");
+        }
+        return new ArrayList<>(uniqueUrls);
+    }
+
+    /** 将动态图片按顺序写入媒体表。 */
+    private void saveMedia(Long postId, List<String> mediaUrls) {
+        for (int i = 0; i < mediaUrls.size(); i++) {
+            EventPostMedia media = new EventPostMedia();
+            media.setPostId(postId);
+            media.setMediaUrl(mediaUrls.get(i));
+            media.setSortOrder(i);
+            mediaMapper.insert(media);
+        }
+    }
+
+    /** 批量查询图片并组装到动态对象，避免每条动态单独查库。 */
+    private void fillMediaUrls(List<EventPost> posts) {
+        if (posts.isEmpty()) {
+            return;
+        }
+
+        List<Long> postIds = posts.stream()
+                .map(EventPost::getId)
+                .toList();
+        Map<Long, List<String>> mediaMap = mediaMapper.queryByPostIds(postIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        EventPostMedia::getPostId,
+                        Collectors.mapping(EventPostMedia::getMediaUrl, Collectors.toList())
+                ));
+
+        posts.forEach(post -> post.setMediaUrls(
+                mediaMap.getOrDefault(post.getId(), List.of())));
     }
 
     /** 和 HMDP 的 saveBlog 一样，发布成功后把动态 ID 推入每位粉丝的收件箱。 */

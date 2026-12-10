@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.land.cue.mapper.EventPostMediaMapper">
+
+    <!-- 按动态和图片顺序返回媒体，Service 再按 postId 组装到动态对象。 -->
+    <select id="queryByPostIds" resultType="com.land.cue.entity.EventPostMedia">
+        SELECT id, post_id, media_url, sort_order, created_at
+        FROM tb_event_post_media
+        WHERE post_id IN
+        <foreach collection="postIds" item="postId" open="(" separator="," close=")">
+            #{postId}
+        </foreach>
+        ORDER BY post_id ASC, sort_order ASC
+    </select>
+</mapper>

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /** 社区动态；展示字段在原实体上补充，不另建相同结构的 DTO。 */
 @Data
@@ -34,4 +35,7 @@ public class EventPost {
     private Boolean likedByMe; // 当前用户是否点赞
     @TableField(exist = false)
     private Boolean followedByMe; // 当前用户是否关注作者
+    @TableField(exist = false)
+    @Size(max = 9, message = "一条动态最多上传 9 张图片")
+    private List<String> mediaUrls; // 动态图片地址，不直接保存到动态表
 }

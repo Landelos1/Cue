@@ -35,7 +35,7 @@ public class CommunityPostController {
         return postService.queryPost(postId);
     }
 
-    /** 登录后发布文字动态，可关联演出；只返回动态 ID。 */
+    /** 登录后发布文字和图片动态，可关联演出；只返回动态 ID。 */
     @PostMapping
     public Result<Long> publish(@Valid @RequestBody EventPost post) {
         return postService.publish(post);

@@ -48,6 +48,6 @@ public class UserController {
      */
     @GetMapping("/me")
     public Result<UserDTO> me() {
-        return Result.ok(UserHolder.getUser());
+        return userService.queryCurrentUser();
     }
 }

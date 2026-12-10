@@ -11,5 +11,9 @@ public interface UserService{
 
     Result<Void> logout(String token);
 
-    Result<UserDTO> updateProfile(String token, String nickname);
+    /** 查询当前用户资料；缓存未命中时从数据库读取并回填。 */
+    Result<UserDTO> queryCurrentUser();
+
+    /** 更新资料后删除资料缓存，不直接更新缓存。 */
+    Result<UserDTO> updateProfile(String token, String nickname, String icon);
 }

@@ -39,7 +39,8 @@ public class MvcConfig implements WebMvcConfigurer {
                         "/v1/orders/**",
                         "/v1/follows/**",
                         "/v1/events/*/follow",
-                        "/v1/community/feed"
+                        "/v1/community/feed",
+                        "/upload/**"
                 )
                 .order(1);
     }

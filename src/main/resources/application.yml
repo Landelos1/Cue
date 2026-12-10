@@ -11,6 +11,11 @@ spring:
   profiles:
     active: dev
 
+  servlet:
+    multipart:
+      max-file-size: 5MB # 单张图片大小限制
+      max-request-size: 6MB # 整个请求大小，给表单附加内容留出空间
+
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://127.0.0.1:3306/ticket_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
@@ -23,6 +28,13 @@ spring:
       port: 6379
       database: 2
       password: ${cue.redis.password}
+
+cue:
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    bucket-name: land-java
+    access-key-id: ${cue.aliyun.oss.access-key-id}
+    access-key-secret: ${cue.aliyun.oss.access-key-secret}
 
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml

@@ -42,6 +42,18 @@ FeedService.queryFeed
 
 ## 4. 当前边界
 
-第一版支持文字动态、可选关联演出、评论与回复、点赞、用户关注、Feed；图片上传延续后续接 OSS 的安排。
+第一版支持文字和图片动态、可选关联演出、评论与回复、点赞、用户关注、Feed。图片先通过统一上传接口写入 OSS，发布动态时只保存图片 URL。
+
+图片发布链路：
+
+```text
+POST /upload/image
+    → 上传图片到 OSS，返回图片 URL
+POST /v1/community/posts
+    → 提交 content 和 mediaUrls
+    → tb_event_post 保存正文，tb_event_post_media 保存图片顺序和 URL
+GET /v1/community/posts/hot 或 GET /v1/community/posts/{postId}
+    → 批量查询图片并回填 mediaUrls
+```
 
 Feed 和互动缓存依赖 Redis。数据库与 Redis 使用提交后同步，未加入自动补偿或历史 Feed 重建；Redis 出错时检查日志。测试使用的临时账号、动态和 Redis Key 会清理，临时测试类验证后删除。

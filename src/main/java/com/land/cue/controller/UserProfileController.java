@@ -35,7 +35,7 @@ public class UserProfileController {
     /** 返回个人中心用户资料及订单、关注、动态统计。 */
     @GetMapping("/summary")
     public Result<UserProfileSummaryDTO> summary() {
-        UserDTO user = UserHolder.getUser();
+        UserDTO user = userService.queryCurrentUser().getData();
         UserProfileStatsDTO stats = userProfileMapper.queryStats(user.getId());
 
         UserProfileSummaryDTO summary = new UserProfileSummaryDTO();
@@ -62,11 +62,12 @@ public class UserProfileController {
         return Result.ok(events, events.size());
     }
 
-    /** 修改当前登录用户的昵称，不接受客户端传入 userId。 */
+    /** 修改当前登录用户的昵称和头像，不接受客户端传入 userId。 */
     @PutMapping("/profile")
     public Result<UserDTO> updateProfile(
             @RequestHeader("authorization") String token,
             @Valid @RequestBody UserProfileUpdateDTO request) {
-        return userService.updateProfile(token, request.getNickname());
+        return userService.updateProfile(
+                token, request.getNickname(), request.getIcon());
     }
 }

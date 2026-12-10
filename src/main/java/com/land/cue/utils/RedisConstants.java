@@ -8,6 +8,10 @@ public class RedisConstants {
     public static final String LOGIN_USER_KEY = "cue:login:token:";
     public static final Long LOGIN_USER_TTL = 3000L; // token 空闲有效期，分钟
 
+    // 用户资料缓存；只缓存昵称和头像，不用于判断登录状态
+    public static final String USER_PROFILE_KEY = "cue:cache:user:profile:";
+    public static final Long USER_PROFILE_TTL = 30L; // 用户资料缓存有效期，分钟
+
     public static final String USER_NICK_NAME_PREFIX = "Cue_";
 
     // 演出详情缓存前缀，实际 key 例如：cue:cache:event:1

@@ -3,7 +3,11 @@ package com.land.cue.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.land.cue.common.enums.ErrorCode;
+import com.land.cue.common.exception.BusinessException;
 import com.land.cue.dto.LoginFormDTO;
 import com.land.cue.dto.Result;
 import com.land.cue.dto.UserDTO;
@@ -153,11 +157,45 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     /**
-     * 修改当前用户昵称，并同步更新 Redis 登录 Hash 和当前请求线程中的用户。
+     * 查询当前用户资料：先查资料缓存，未命中时查数据库并回填。
+     * 登录 token Hash 只负责恢复登录身份，不作为资料缓存使用。
+     */
+    @Override
+    public Result<UserDTO> queryCurrentUser() {
+        Long userId = UserHolder.getUserId();
+        String key = RedisConstants.USER_PROFILE_KEY + userId;
+
+        // 1. 先查用户资料缓存
+        String userJson = stringRedisTemplate.opsForValue().get(key);
+        if (StrUtil.isNotBlank(userJson)) {
+            return Result.ok(JSONUtil.toBean(userJson, UserDTO.class));
+        }
+
+        // 2. 缓存未命中，从数据库读取最新资料
+        User user = getById(userId);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "用户不存在");
+        }
+
+        UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
+
+        // 3. 查询时回填资料缓存，后续查询直接从 Redis 返回
+        stringRedisTemplate.opsForValue().set(
+                key,
+                JSONUtil.toJsonStr(userDTO),
+                RedisConstants.USER_PROFILE_TTL,
+                TimeUnit.MINUTES
+        );
+        return Result.ok(userDTO);
+    }
+
+    /**
+     * 修改当前用户资料：更新数据库和登录 Token Hash，再删除资料缓存。
+     * 下次查询资料时，缓存未命中会重新从数据库回填。
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Result<UserDTO> updateProfile(String token, String nickname) {
+    public Result<UserDTO> updateProfile(String token, String nickname, String icon) {
         UserDTO currentUser = UserHolder.getUser();
         if (currentUser == null) {
             return Result.fail("请先登录");
@@ -181,20 +219,33 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             return Result.fail("登录状态已失效，请重新登录");
         }
 
-        // 只更新昵称列，不把客户端提交的用户 ID 当作身份依据
+        // 只更新资料列，不把客户端提交的用户 ID 当作身份依据
         User user = new User();
         user.setId(currentUser.getId());
         user.setNickName(normalizedNickname);
+        if (icon != null) {
+            user.setIcon(icon.trim());
+        }
         boolean updated = updateById(user);
         if (!updated) {
             return Result.fail("用户不存在或昵称未更新");
         }
 
-        // Redis Hash 被拦截器用于恢复登录态，因此也要同步昵称
+        // 数据库更新成功后，同步更新当前登录 Token Hash 中的资料字段
         stringRedisTemplate.opsForHash().put(tokenKey, "nickName", normalizedNickname);
+        if (icon != null) {
+            stringRedisTemplate.opsForHash().put(tokenKey, "icon", icon.trim());
+        }
 
-        // 当前请求中的 ThreadLocal 用户也更新，避免本次响应返回旧昵称
-        currentUser.setNickName(normalizedNickname);
-        return Result.ok(currentUser);
+        // 删除独立的资料缓存；下次查询时再从数据库重新写入
+        stringRedisTemplate.delete(RedisConstants.USER_PROFILE_KEY + currentUser.getId());
+
+        // 保存接口直接返回本次提交结果，但不回填资料缓存
+        UserDTO result = BeanUtil.copyProperties(currentUser, UserDTO.class);
+        result.setNickName(normalizedNickname);
+        if (icon != null) {
+            result.setIcon(icon.trim());
+        }
+        return Result.ok(result);
     }
 }

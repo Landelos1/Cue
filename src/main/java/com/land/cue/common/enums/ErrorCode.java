@@ -12,7 +12,8 @@ public enum ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "无权访问"), // 已登录但没有操作权限
     NOT_FOUND(HttpStatus.NOT_FOUND, "请求资源不存在"), // 查询的业务数据不存在
     EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "演出不存在"), // 查询的演出不存在
-    CONFLICT(HttpStatus.CONFLICT, "请求与当前资源状态冲突"); // 库存、重复操作等业务冲突
+    CONFLICT(HttpStatus.CONFLICT, "请求与当前资源状态冲突"), // 库存、重复操作等业务冲突
+    UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "图片上传失败，请稍后重试"); // 文件读取或 OSS 上传失败
 
 
     private final HttpStatus httpStatus;

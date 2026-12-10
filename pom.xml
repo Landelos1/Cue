@@ -75,6 +75,14 @@
             <artifactId>hutool-all</artifactId>
             <version>5.8.48</version>
         </dependency>
+
+        <!-- 阿里云OSS-->
+        <dependency>
+            <groupId>com.aliyun.oss</groupId>
+            <artifactId>aliyun-sdk-oss</artifactId>
+            <version>3.17.4</version>
+        </dependency>
+
     </dependencies>
 
     <build>

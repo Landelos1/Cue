@@ -1,0 +1,185 @@
+package com.land.cue.service.impl;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.land.cue.common.enums.ErrorCode;
+import com.land.cue.common.exception.BusinessException;
+import com.land.cue.dto.Result;
+import com.land.cue.entity.Event;
+import com.land.cue.entity.EventPost;
+import com.land.cue.entity.Follow;
+import com.land.cue.mapper.EventMapper;
+import com.land.cue.mapper.EventPostLikeMapper;
+import com.land.cue.mapper.EventPostMapper;
+import com.land.cue.mapper.FollowMapper;
+import com.land.cue.service.EventPostService;
+import com.land.cue.utils.*;
+import jakarta.annotation.Resource;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** 动态发布、查询、删除、点赞；评论和 Feed 的读取由各自的业务类处理。 */
+@Service
+public class EventPostServiceImpl extends ServiceImpl<EventPostMapper, EventPost> implements EventPostService {
+    @Resource
+    private EventMapper eventMapper;
+    @Resource
+    private EventPostLikeMapper likeMapper;
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
+    @Resource
+    private FollowMapper followMapper;
+
+    @Override
+    public Result<List<EventPost>> queryHotPosts(int current, int limit) {
+        Page<EventPost> page = new Page<>(current, limit);
+        List<EventPost> posts = baseMapper.queryHotPosts(page, viewerId());
+        fillLikeStatus(posts);
+        return Result.ok(posts, page.getTotal());
+    }
+
+    @Override
+    public Result<EventPost> queryPost(Long postId) {
+        List<EventPost> posts = queryPostsByIds(List.of(postId), false);
+        if (posts.isEmpty()) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "动态不存在或已删除");
+        }
+        return Result.ok(posts.get(0));
+    }
+
+    @Override
+    public List<EventPost> queryPostsByIds(List<Long> ids, boolean followingOnly) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        List<EventPost> posts = baseMapper.queryByIds(ids, viewerId(), followingOnly);
+        fillLikeStatus(posts);
+        return posts;
+    }
+
+    /** 保存成功只返回动态 ID，详情由独立查询接口获取。 */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<Long> publish(EventPost request) {
+        Long userId = UserHolder.getUserId();
+        // 1. 可选关联演出，但不能引用不存在或未发布的演出
+        if (request.getEventId() != null) {
+            Event event = eventMapper.selectById(request.getEventId());
+            if (event == null || Integer.valueOf(EventStatusConstants.DRAFT).equals(event.getStatus())) {
+                throw new BusinessException(ErrorCode.EVENT_NOT_FOUND);
+            }
+        }
+
+        // 2. 只接收正文、演出 ID；作者、计数、状态由服务端填写，忽略伪造字段
+        EventPost post = new EventPost();
+        post.setUserId(userId);
+        post.setEventId(request.getEventId());
+        post.setContent(request.getContent().trim());
+        post.setLikeCount(0);
+        post.setCommentCount(0);
+        post.setStatus(CommunityConstants.NORMAL);
+        post.setCreatedAt(LocalDateTime.now());
+        post.setUpdatedAt(post.getCreatedAt());
+        if (!save(post)) {
+            throw new BusinessException(ErrorCode.CONFLICT, "发布动态失败");
+        }
+
+        // 3. 提交后再推送，避免粉丝拿到尚未提交或已回滚的动态 ID
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                pushToFollowers(post);
+            }
+        });
+        return Result.ok(post.getId());
+    }
+
+    /** 和 HMDP 的 saveBlog 一样，发布成功后把动态 ID 推入每位粉丝的收件箱。 */
+    private void pushToFollowers(EventPost post) {
+        List<Follow> fans = followMapper.selectList(new QueryWrapper<Follow>()
+                .eq("follow_user_id", post.getUserId()));
+        long now = System.currentTimeMillis();
+        for (Follow fan : fans) {
+            stringRedisTemplate.opsForZSet().add(
+                    RedisConstants.FEED_KEY + fan.getUserId(), post.getId().toString(), now);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<Void> deletePost(Long postId) {
+        Long userId = UserHolder.getUserId();
+        EventPost post = query().eq("id", postId).last("FOR UPDATE").one();
+        if (post == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "动态不存在");
+        }
+        if (!userId.equals(post.getUserId())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "只能删除自己的动态");
+        }
+        // 软删除后所有公开查询都会过滤，不需要遍历所有粉丝的收件箱删 ID
+        update().set("status", CommunityConstants.DELETED).eq("id", postId).update();
+        return Result.ok();
+    }
+
+    /** PUT 点赞、DELETE 取消点赞共用内部逻辑；重复请求不会重复增减计数。 */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<Void> likePost(Long postId, boolean like) {
+        Long userId = UserHolder.getUserId();
+        // 1. 锁定动态，串行处理该动态的点赞和删除，数据库关系是判断依据
+        EventPost post = query().eq("id", postId).last("FOR UPDATE").one();
+        if (post == null || !Integer.valueOf(CommunityConstants.NORMAL).equals(post.getStatus())) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "动态不存在或已删除");
+        }
+        boolean liked = likeMapper.exists(postId, userId);
+        if (like != liked) {
+            // 2. 关系和计数在同一个事务里更新，失败一起回滚
+            if (like) {
+                likeMapper.insert(postId, userId);
+            } else {
+                likeMapper.delete(postId, userId);
+            }
+            update().setSql(like ? "like_count = like_count + 1" : "like_count = like_count - 1")
+                    .eq("id", postId).update();
+        }
+
+        // 3. 提交后同步 Redis ZSet，和 HMDP 一样用点赞时间作为 score
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                String key = RedisConstants.POST_LIKED_KEY + postId;
+                if (like) {
+                    stringRedisTemplate.opsForZSet().addIfAbsent(key, userId.toString(), System.currentTimeMillis());
+                } else {
+                    stringRedisTemplate.opsForZSet().remove(key, userId.toString());
+                }
+            }
+        });
+        return Result.ok();
+    }
+
+    /** 优先读 Redis 判断是否点赞；未命中时保留数据库联表查询的结果。 */
+    private void fillLikeStatus(List<EventPost> posts) {
+        Long userId = viewerId();
+        if (userId == null) {
+            return;
+        }
+        for (EventPost post : posts) {
+            Double score = stringRedisTemplate.opsForZSet().score(
+                    RedisConstants.POST_LIKED_KEY + post.getId(), userId.toString());
+            // 数据库同时兜底 Redis 缓存丢失；不把用户敏感资料返回给其他人
+            post.setLikedByMe(score != null || Boolean.TRUE.equals(post.getLikedByMe()));
+        }
+    }
+
+    private Long viewerId() {
+        return UserHolder.getUser() == null ? null : UserHolder.getUser().getId();
+    }
+}

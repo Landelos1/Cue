@@ -10,6 +10,8 @@ import com.land.cue.entity.Event;
 import com.land.cue.mapper.EventMapper;
 import com.land.cue.mapper.EventSessionMapper;
 import com.land.cue.service.EventService;
+import com.land.cue.service.EventFollowService;
+import com.land.cue.service.EventRankService;
 import com.land.cue.utils.EventStatusConstants;
 import jakarta.annotation.Resource;
 import org.springframework.util.StringUtils;
@@ -19,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -37,6 +38,12 @@ public class EventController {
 
     @Resource
     private EventService eventService;
+
+    @Resource
+    private EventFollowService followService;
+
+    @Resource
+    private EventRankService rankService;
 
     /**
      * 根据城市、分类和关键词查询演出，并支持最近开场或关注热度排序。
@@ -62,6 +69,7 @@ public class EventController {
                 page, city, category, keyword, sort, null,
                 EventStatusConstants.ON_SALE, EventStatusConstants.DRAFT);
 
+        followService.fillFollowStatus(events);
         return Result.ok(events, page.getTotal());
     }
 
@@ -75,27 +83,21 @@ public class EventController {
             @RequestParam(value = "limit", defaultValue = "20") Integer limit) {
 
         checkLimit(limit);
-        LocalDateTime heatSince = getPeriodStart(period);
         city = normalizeFilter(city);
-
-        Page<EventDTO> page = new Page<>(1, limit);
-        List<EventDTO> events = eventMapper.queryEventPage(
-                page, city, null, null, "hot", heatSince,
-                EventStatusConstants.ON_SALE, EventStatusConstants.DRAFT);
-
-        return Result.ok(events, page.getTotal());
+        Result<List<EventDTO>> result = rankService.queryHotEvents(city, period, limit);
+        followService.fillFollowStatus(result.getData());
+        return result;
     }
 
     /** 查询单场演出的展示信息；演出表没有的分类、城市等字段由联表结果补齐。 */
     @GetMapping("/{eventId}")
     public Result<EventDTO> queryEventById(@PathVariable("eventId") Long eventId) {
-//        EventDTO event = eventMapper.queryEventById(
-//                eventId, null, null,
-//                EventStatusConstants.ON_SALE, EventStatusConstants.DRAFT);
-//        if (event == null) {
-//            throw new BusinessException(ErrorCode.EVENT_NOT_FOUND);
-//        }
-        return eventService.queryEventById(eventId);
+        Result<EventDTO> result = eventService.queryEventById(eventId);
+        // 公共缓存只放演出信息，关注状态按本次登录用户补充，避免账号之间串数据
+        if (result.getData() != null) {
+            followService.fillFollowStatus(List.of(result.getData()));
+        }
+        return result;
     }
 
     /** 查询演出场次；场次结果包含场馆实体中额外提供的名称和城市。 */
@@ -126,19 +128,6 @@ public class EventController {
             throw new BusinessException(
                     ErrorCode.INVALID_REQUEST, "sort 只能是 near 或 hot");
         }
-    }
-
-    /** 计算热度统计周期的起始时间。 */
-    private LocalDateTime getPeriodStart(String period) {
-        LocalDateTime now = LocalDateTime.now();
-        return switch (period) {
-            case "day" -> now.toLocalDate().atStartOfDay();
-            case "week" -> now.minusWeeks(1);
-            case "month" -> now.minusMonths(1);
-            default -> throw new BusinessException(
-                    ErrorCode.INVALID_REQUEST,
-                    "period 只能是 day、week 或 month");
-        };
     }
 
     /** 去掉筛选参数首尾空格，并把空串和“全部”统一成不筛选。 */

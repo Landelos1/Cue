@@ -23,6 +23,6 @@ public class EventDTO {
     private Long heatScore; // 热度值，初期按关注数计算
     private Long startingPriceCents; // 可售场次最低价，单位分
     private LocalDateTime firstSessionTime; // 最近场次开场时间
-    private Boolean followedByMe; // 当前用户是否关注；登录功能完成前固定返回 false
+    private Boolean followedByMe; // 当前用户是否关注；公共缓存读取后单独补充，匿名为 false
     private String organizer; // 主办方，详情可展示
 }

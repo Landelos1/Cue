@@ -36,7 +36,10 @@ public class MvcConfig implements WebMvcConfigurer {
                         "/user/me",
                         "/user/logout",
                         "/v1/users/me/**",
-                        "/v1/orders/**"
+                        "/v1/orders/**",
+                        "/v1/follows/**",
+                        "/v1/events/*/follow",
+                        "/v1/community/feed"
                 )
                 .order(1);
     }

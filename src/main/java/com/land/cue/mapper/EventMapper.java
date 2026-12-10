@@ -45,4 +45,13 @@ public interface EventMapper extends BaseMapper<Event> {
             @Param("heatSince") LocalDateTime heatSince,
             @Param("onSaleStatus") Integer onSaleStatus,
             @Param("draftStatus") Integer draftStatus);
+
+    /** 榜单缓存未命中时，聚合指定周期的关注数，不查询正文和场馆等展示信息。 */
+    List<EventDTO> queryHeatScores(@Param("heatSince") LocalDateTime heatSince);
+
+    /** 按 Redis 顺序批量查展示信息；先筛选城市，再限制返回条数。 */
+    List<EventDTO> queryRankedEvents(@Param("ids") List<Long> ids,
+                                   @Param("city") String city,
+                                   @Param("limit") int limit,
+                                   @Param("onSaleStatus") Integer onSaleStatus);
 }

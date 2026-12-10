@@ -11,6 +11,7 @@ import com.land.cue.dto.Result;
 import com.land.cue.entity.Event;
 import com.land.cue.mapper.EventMapper;
 import com.land.cue.service.EventService;
+import com.land.cue.service.EventRankService;
 import com.land.cue.utils.CacheClient;
 import com.land.cue.utils.EventStatusConstants;
 import com.land.cue.utils.RedisConstants;
@@ -38,6 +39,9 @@ public class EventServiceImpl implements EventService {
 
     @Resource
     private EventMapper eventMapper;
+
+    @Resource
+    private EventRankService rankService;
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
@@ -154,6 +158,8 @@ public class EventServiceImpl implements EventService {
                         RedisConstants.CACHE_EVENT_KEY + eventId,
                         RedisConstants.CACHE_HOT_EVENT_KEY + eventId
                 ));
+                // 演出的名称、分类或状态变化后，榜单也需要重新加载
+                rankService.clearRankCache();
                 if (deleted) {
                     stringRedisTemplate.opsForSet().remove(
                             RedisConstants.HOT_EVENT_IDS_KEY, eventId.toString());

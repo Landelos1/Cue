@@ -44,4 +44,11 @@ public class RedisConstants {
     public static final String TICKET_HOLDER_KEY = "cue:ticket:holder:"; // Hash：持票人 -> 占用订单号
     public static final String TICKET_REQUEST_KEY = "cue:ticket:request:"; // 买家 + 幂等键摘要
     public static final String TICKET_RESERVATION_KEY = "cue:ticket:reservation:"; // 每笔订单的预占记录
+
+    public static final String POST_LIKED_KEY = "cue:community:liked:"; // ZSet：动态 -> 点赞用户，分数为点赞时间
+    public static final String USER_FOLLOWS_KEY = "cue:community:follows:"; // Set：用户 -> 关注的用户 ID
+    public static final String FEED_KEY = "cue:community:feed:"; // ZSet：粉丝收件箱，成员为动态 ID
+
+    public static final String EVENT_RANK_KEY = "cue:event:rank:"; // ZSet：周期 -> 演出 ID，score 为关注数
+    public static final long EVENT_RANK_TTL = 60L; // 榜单缓存有效期，秒；到期重新计算滚动周期
 }

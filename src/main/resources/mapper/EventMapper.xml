@@ -48,7 +48,6 @@
             WHEN 4 THEN 'CANCELLED'
             ELSE 'UNKNOWN'
         END AS status,
-        COALESCE(f.heat_score, 0) AS heat_score,
         (
             SELECT MIN(s.ticket_price)
             FROM tb_event_session s
@@ -91,23 +90,28 @@
         ) f ON f.event_id = e.id
     </sql>
 
+    <!-- 城市筛选在 LIMIT 之前执行，列表和 Redis 榜单共用。 -->
+    <sql id="eventCityFilter">
+        <if test="city != null and city != ''">
+            AND EXISTS (
+                SELECT 1
+                FROM tb_event_session s
+                JOIN tb_venue v ON v.id = s.venue_id
+                WHERE s.event_id = e.id
+                  AND s.status = #{onSaleStatus}
+                  AND s.start_time &gt;= NOW()
+                  AND v.status = 1
+                  AND v.city = #{city}
+            )
+        </if>
+    </sql>
+
     <!-- 城市筛选检查该演出是否有对应城市的未来有效场次。 -->
     <sql id="eventDisplayConditions">
         <where>
             e.status = #{onSaleStatus}
 
-            <if test="city != null and city != ''">
-                AND EXISTS (
-                    SELECT 1
-                    FROM tb_event_session s
-                    JOIN tb_venue v ON v.id = s.venue_id
-                    WHERE s.event_id = e.id
-                      AND s.status = #{onSaleStatus}
-                      AND s.start_time &gt;= NOW()
-                      AND v.status = 1
-                      AND v.city = #{city}
-                )
-            </if>
+            <include refid="eventCityFilter"/>
 
             <if test="category != null and category != ''">
                 AND c.name = #{category}
@@ -135,7 +139,7 @@
 
     <select id="queryEventPage" resultType="com.land.cue.dto.EventDTO">
         SELECT
-            <include refid="eventDisplayColumns"/>
+            <include refid="eventDisplayColumns"/>, COALESCE(f.heat_score, 0) AS heat_score
         <include refid="eventDisplayTables"/>
         <include refid="eventDisplayConditions"/>
         <choose>
@@ -155,10 +159,34 @@
 
     <select id="queryEventById" resultType="com.land.cue.dto.EventDTO">
         SELECT
-            <include refid="eventDisplayColumns"/>
+            <include refid="eventDisplayColumns"/>, COALESCE(f.heat_score, 0) AS heat_score
         <include refid="eventDisplayTables"/>
         WHERE e.id = #{eventId}
           AND e.status &lt;&gt; #{draftStatus}
+    </select>
+
+    <!-- 缓存未命中才统计；LEFT JOIN 保留没有关注记录的演出。 -->
+    <select id="queryHeatScores" resultType="com.land.cue.dto.EventDTO">
+        SELECT e.id, COUNT(f.user_id) AS heat_score
+        FROM tb_event e
+        JOIN tb_event_category c ON c.id = e.category_id AND c.status = 1
+        LEFT JOIN tb_event_follow f ON f.event_id = e.id AND f.created_at &gt;= #{heatSince}
+        WHERE e.status = 1
+        GROUP BY e.id
+    </select>
+
+    <!-- 不再统计关注数，只查正文，heatScore 在 Service 中由 Redis score 填入。 -->
+    <select id="queryRankedEvents" resultType="com.land.cue.dto.EventDTO">
+        SELECT <include refid="eventDisplayColumns"/>
+        FROM tb_event e
+        JOIN tb_event_category c ON c.id = e.category_id AND c.status = 1
+        WHERE e.status = #{onSaleStatus}
+          AND e.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        <include refid="eventCityFilter"/>
+        ORDER BY FIELD(e.id,
+        <foreach collection="ids" item="id" separator=",">#{id}</foreach>)
+        LIMIT #{limit}
     </select>
 
 </mapper>

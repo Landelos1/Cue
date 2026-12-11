@@ -1,0 +1,5792 @@
+{
+  "environment": {
+    "recorded_at_unix": 1796991117.263519,
+    "physical_cpus": 24,
+    "logical_cpus": 32,
+    "host_memory_gib": 31.62,
+    "backend_processes": [
+      {
+        "pid": 9724,
+        "started": 1796991003.2659752,
+        "pool2_loaded": true,
+        "port_args": [
+          "--server.port=8083"
+        ],
+        "jvm_args": [
+          "-XX:TieredStopAtLevel=1"
+        ]
+      },
+      {
+        "pid": 22392,
+        "started": 1796991002.2411408,
+        "pool2_loaded": true,
+        "port_args": [],
+        "jvm_args": [
+          "-XX:TieredStopAtLevel=1"
+        ]
+      }
+    ],
+    "vm_readonly_snapshot": "nginx:alpine\nnginx version: nginx/1.31.8\n4\n               total        used        free      shared  buff/cache   available\nMem:            2679        1450         110           2        1272        1228\nSwap:           4007          11        3996\nReference ID    : D21C8204 (time.nju.edu.cn)\nStratum         : 2\nRef time (UTC)  : Fri Dec 11 12:00:04 2026\nSystem time     : 0.000000354 seconds slow of NTP time\nLast offset     : +0.001266798 seconds\nRMS offset      : 0.000916160 seconds\nFrequency       : 8.672 ppm slow\nResidual freq   : +0.073 ppm\n",
+    "mysql_version": "8.0.45",
+    "redis_version": "8.10.2",
+    "redis_connections_before": 30431
+  },
+  "direct": {
+    "changedkey": {
+      "requests": 20,
+      "rps": 512.82,
+      "p95_ms": 39,
+      "avg_ms": 37.95,
+      "errors": 0,
+      "first_http_s": 1796991486.108,
+      "last_http_s": 1796991486.147,
+      "outcomes": {
+        "idempotency_conflict": 20
+      },
+      "codes": {
+        "409": 20
+      },
+      "accepted_unique_order_nos": 0,
+      "name": "changedkey",
+      "session": 228,
+      "mode": "changed",
+      "route": "direct",
+      "start": 1796991483.4776115,
+      "end": 1796991489.512088,
+      "telemetry": [
+        {
+          "t": 1796991483.4856687,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 0.0,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991485.4909525,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 19.8,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991487.4956255,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 5.8,
+          "memory_pct": 75.8
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 3.37,
+        "orders": 1,
+        "samples": [
+          {
+            "t": 1796991489.516075,
+            "lag": 0,
+            "orders": 1
+          },
+          {
+            "t": 1796991490.5205736,
+            "lag": 0,
+            "orders": 1
+          }
+        ],
+        "audit": {
+          "session": 228,
+          "orders": {
+            "0": 1
+          },
+          "active_quantity": 1,
+          "db_stock": 19999,
+          "redis_stock": 19999,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "holder100": {
+      "requests": 100,
+      "rps": 847.46,
+      "p95_ms": 99,
+      "avg_ms": 97.55,
+      "errors": 0,
+      "first_http_s": 1796991493.12,
+      "last_http_s": 1796991493.238,
+      "outcomes": {
+        "holder_conflict": 99,
+        "accepted": 1
+      },
+      "codes": {
+        "409": 99,
+        "200": 1
+      },
+      "accepted_unique_order_nos": 1,
+      "name": "holder100",
+      "session": 229,
+      "mode": "holder",
+      "route": "direct",
+      "start": 1796991490.5483212,
+      "end": 1796991496.5760324,
+      "telemetry": [
+        {
+          "t": 1796991490.556376,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991492.561078,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 14.2,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991494.5657873,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 10.6,
+          "memory_pct": 76.0
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 3.34,
+        "orders": 1,
+        "samples": [
+          {
+            "t": 1796991496.5797932,
+            "lag": 0,
+            "orders": 1
+          },
+          {
+            "t": 1796991497.584639,
+            "lag": 0,
+            "orders": 1
+          }
+        ],
+        "audit": {
+          "session": 229,
+          "orders": {
+            "0": 1
+          },
+          "active_quantity": 1,
+          "db_stock": 19999,
+          "redis_stock": 19999,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "idempotency200": {
+      "requests": 200,
+      "rps": 1574.8,
+      "p95_ms": 126,
+      "avg_ms": 122.37,
+      "errors": 0,
+      "first_http_s": 1796991479.134,
+      "last_http_s": 1796991479.261,
+      "outcomes": {
+        "accepted": 200
+      },
+      "codes": {
+        "200": 200
+      },
+      "accepted_unique_order_nos": 1,
+      "name": "idempotency200",
+      "session": 228,
+      "mode": "idem",
+      "route": "direct",
+      "start": 1796991476.4215868,
+      "end": 1796991482.4573941,
+      "telemetry": [
+        {
+          "t": 1796991476.4293716,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 43.8,
+          "memory_pct": 75.0
+        },
+        {
+          "t": 1796991478.4337466,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 22.2,
+          "memory_pct": 76.0
+        },
+        {
+          "t": 1796991480.4389427,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 22.0,
+          "memory_pct": 76.1
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 3.2,
+        "orders": 1,
+        "samples": [
+          {
+            "t": 1796991482.4616842,
+            "lag": 0,
+            "orders": 1
+          },
+          {
+            "t": 1796991483.465902,
+            "lag": 0,
+            "orders": 1
+          }
+        ],
+        "audit": {
+          "session": 228,
+          "orders": {
+            "0": 1
+          },
+          "active_quantity": 1,
+          "db_stock": 19999,
+          "redis_stock": 19999,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "journey30": {
+      "requests": 16386,
+      "rps": 183.57,
+      "p95_ms": 12,
+      "avg_ms": 5.42,
+      "errors": 0,
+      "first_http_s": 1796991585.666,
+      "last_http_s": 1796991674.929,
+      "outcomes": {
+        "success": 4097,
+        "accepted": 4097,
+        "persisted": 4096,
+        "paid": 2048,
+        "cancelled": 2048
+      },
+      "codes": {
+        "200": 16386
+      },
+      "accepted_unique_order_nos": 4097,
+      "name": "journey30",
+      "session": 230,
+      "mode": "journey",
+      "route": "direct",
+      "start": 1796991583.301822,
+      "end": 1796991677.7380145,
+      "telemetry": [
+        {
+          "t": 1796991583.440717,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 12.4,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991585.4455345,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 16.6,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796991587.4497297,
+          "lag": 0,
+          "orders": 27,
+          "cpu_pct": 9.9,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991589.4541392,
+          "lag": 0,
+          "orders": 91,
+          "cpu_pct": 13.5,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991591.4587302,
+          "lag": 1,
+          "orders": 182,
+          "cpu_pct": 10.3,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991593.4630651,
+          "lag": 1,
+          "orders": 275,
+          "cpu_pct": 10.5,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991595.4671881,
+          "lag": 1,
+          "orders": 368,
+          "cpu_pct": 8.9,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991597.4722786,
+          "lag": 0,
+          "orders": 464,
+          "cpu_pct": 8.8,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991599.4764073,
+          "lag": 0,
+          "orders": 559,
+          "cpu_pct": 12.7,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991601.4810143,
+          "lag": 2,
+          "orders": 651,
+          "cpu_pct": 9.8,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991603.485932,
+          "lag": 0,
+          "orders": 747,
+          "cpu_pct": 8.5,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991605.4918597,
+          "lag": 1,
+          "orders": 841,
+          "cpu_pct": 8.4,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991607.4966512,
+          "lag": 0,
+          "orders": 933,
+          "cpu_pct": 8.0,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991609.5014625,
+          "lag": 0,
+          "orders": 1027,
+          "cpu_pct": 8.1,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991611.5061245,
+          "lag": 0,
+          "orders": 1122,
+          "cpu_pct": 10.3,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991613.510477,
+          "lag": 0,
+          "orders": 1215,
+          "cpu_pct": 8.2,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991615.5153644,
+          "lag": 0,
+          "orders": 1309,
+          "cpu_pct": 10.6,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991617.5201943,
+          "lag": 2,
+          "orders": 1406,
+          "cpu_pct": 10.8,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991619.527075,
+          "lag": 2,
+          "orders": 1500,
+          "cpu_pct": 10.3,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991621.5318866,
+          "lag": 0,
+          "orders": 1593,
+          "cpu_pct": 10.0,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991623.5366547,
+          "lag": 0,
+          "orders": 1686,
+          "cpu_pct": 7.8,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991625.5411663,
+          "lag": 0,
+          "orders": 1781,
+          "cpu_pct": 6.8,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991627.5462246,
+          "lag": 1,
+          "orders": 1873,
+          "cpu_pct": 7.6,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991629.5507257,
+          "lag": 0,
+          "orders": 1967,
+          "cpu_pct": 13.7,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991631.5551796,
+          "lag": 2,
+          "orders": 2060,
+          "cpu_pct": 7.9,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991633.5594208,
+          "lag": 1,
+          "orders": 2158,
+          "cpu_pct": 7.4,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991635.5661197,
+          "lag": 1,
+          "orders": 2253,
+          "cpu_pct": 8.3,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991637.5705643,
+          "lag": 2,
+          "orders": 2345,
+          "cpu_pct": 10.2,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991639.5756238,
+          "lag": 2,
+          "orders": 2440,
+          "cpu_pct": 6.4,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991641.5805345,
+          "lag": 0,
+          "orders": 2535,
+          "cpu_pct": 7.5,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991643.5852542,
+          "lag": 0,
+          "orders": 2627,
+          "cpu_pct": 7.6,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991645.5898454,
+          "lag": 0,
+          "orders": 2719,
+          "cpu_pct": 7.7,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991647.5945947,
+          "lag": 0,
+          "orders": 2810,
+          "cpu_pct": 7.4,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991649.6010716,
+          "lag": 3,
+          "orders": 2906,
+          "cpu_pct": 8.4,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991651.606422,
+          "lag": 0,
+          "orders": 3007,
+          "cpu_pct": 11.8,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991653.6110702,
+          "lag": 0,
+          "orders": 3100,
+          "cpu_pct": 8.3,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991655.6157458,
+          "lag": 1,
+          "orders": 3194,
+          "cpu_pct": 9.7,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991657.6210387,
+          "lag": 0,
+          "orders": 3287,
+          "cpu_pct": 7.7,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991659.6256456,
+          "lag": 0,
+          "orders": 3377,
+          "cpu_pct": 13.7,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991661.6310232,
+          "lag": 1,
+          "orders": 3469,
+          "cpu_pct": 8.0,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991663.636178,
+          "lag": 1,
+          "orders": 3563,
+          "cpu_pct": 7.1,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796991665.6407893,
+          "lag": 1,
+          "orders": 3658,
+          "cpu_pct": 7.2,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991667.6466196,
+          "lag": 0,
+          "orders": 3755,
+          "cpu_pct": 8.1,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991669.651856,
+          "lag": 5,
+          "orders": 3852,
+          "cpu_pct": 6.6,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991671.6574674,
+          "lag": 0,
+          "orders": 3947,
+          "cpu_pct": 7.3,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991673.6622746,
+          "lag": 0,
+          "orders": 4037,
+          "cpu_pct": 9.3,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991675.6671712,
+          "lag": 0,
+          "orders": 4097,
+          "cpu_pct": 12.4,
+          "memory_pct": 75.7
+        }
+      ],
+      "max_lag_sampled": 5,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.81,
+        "orders": 4097,
+        "samples": [
+          {
+            "t": 1796991677.7425804,
+            "lag": 0,
+            "orders": 4097
+          },
+          {
+            "t": 1796991678.7489176,
+            "lag": 0,
+            "orders": 4097
+          }
+        ],
+        "audit": {
+          "session": 230,
+          "orders": {
+            "0": 1,
+            "1": 2048,
+            "2": 2048
+          },
+          "active_quantity": 2049,
+          "db_stock": 17951,
+          "redis_stock": 17951,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "oversell500": {
+      "requests": 500,
+      "rps": 1533.74,
+      "p95_ms": 324,
+      "avg_ms": 235,
+      "errors": 219,
+      "first_http_s": 1796991501.402,
+      "last_http_s": 1796991501.728,
+      "outcomes": {
+        "sold_out": 161,
+        "accepted": 120,
+        "transport_or_non_json_Non HTTP response code: org.apache.http.conn.HttpHostConnectException": 219
+      },
+      "codes": {
+        "409": 161,
+        "200": 120,
+        "Non HTTP response code: org.apache.http.conn.HttpHostConnectException": 219
+      },
+      "accepted_unique_order_nos": 120,
+      "name": "oversell500",
+      "session": 227,
+      "mode": "oversell",
+      "route": "direct",
+      "start": 1796991497.5892444,
+      "end": 1796991503.637374,
+      "telemetry": [
+        {
+          "t": 1796991497.597276,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991499.6022642,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 16.6,
+          "memory_pct": 76.0
+        },
+        {
+          "t": 1796991501.6193156,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 12.8,
+          "memory_pct": 76.3
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 1.91,
+        "orders": 120,
+        "samples": [
+          {
+            "t": 1796991503.6414409,
+            "lag": 0,
+            "orders": 120
+          },
+          {
+            "t": 1796991504.6469135,
+            "lag": 0,
+            "orders": 120
+          }
+        ],
+        "audit": {
+          "session": 227,
+          "orders": {
+            "0": 120
+          },
+          "active_quantity": 120,
+          "db_stock": 0,
+          "redis_stock": 0,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "read150": {
+      "requests": 346571,
+      "rps": 7760.38,
+      "p95_ms": 26,
+      "avg_ms": 17.43,
+      "errors": 0,
+      "first_http_s": 1796991109.376,
+      "last_http_s": 1796991154.035,
+      "outcomes": {
+        "success": 346571
+      },
+      "codes": {
+        "200": 346571
+      },
+      "accepted_unique_order_nos": 0,
+      "name": "read150",
+      "session": 223,
+      "mode": "read",
+      "route": "direct",
+      "start": 1796991107.1289988,
+      "end": 1796991156.967567,
+      "telemetry": [
+        {
+          "t": 1796991107.1412628,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 73.4
+        },
+        {
+          "t": 1796991109.1461046,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 15.0,
+          "memory_pct": 74.2
+        },
+        {
+          "t": 1796991111.1585135,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 68.8,
+          "memory_pct": 74.6
+        },
+        {
+          "t": 1796991113.183171,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 97.9,
+          "memory_pct": 74.7
+        },
+        {
+          "t": 1796991115.2083452,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.6,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991117.2313697,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.5,
+          "memory_pct": 75.0
+        },
+        {
+          "t": 1796991119.254161,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.7,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991121.2794466,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.6,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991123.3022995,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.6,
+          "memory_pct": 75.0
+        },
+        {
+          "t": 1796991125.32042,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.2,
+          "memory_pct": 75.0
+        },
+        {
+          "t": 1796991127.3407977,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.7,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991129.3641267,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.1,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991131.3798292,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.2,
+          "memory_pct": 75.0
+        },
+        {
+          "t": 1796991133.4048367,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.8,
+          "memory_pct": 74.8
+        },
+        {
+          "t": 1796991135.4268434,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.1,
+          "memory_pct": 74.8
+        },
+        {
+          "t": 1796991137.4458623,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.5,
+          "memory_pct": 74.8
+        },
+        {
+          "t": 1796991139.478196,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.6,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991141.507274,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.4,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991143.532351,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 96.9,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991145.5581493,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.5,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991147.5838995,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.1,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991149.6046424,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 98.5,
+          "memory_pct": 75.0
+        },
+        {
+          "t": 1796991151.6243076,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.1,
+          "memory_pct": 75.0
+        },
+        {
+          "t": 1796991153.6397061,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 96.9,
+          "memory_pct": 75.0
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.94,
+        "orders": 0,
+        "samples": [
+          {
+            "t": 1796991156.9718518,
+            "lag": 0,
+            "orders": 0
+          },
+          {
+            "t": 1796991157.9758267,
+            "lag": 0,
+            "orders": 0
+          }
+        ],
+        "audit": {
+          "session": 223,
+          "orders": {},
+          "active_quantity": 0,
+          "db_stock": 20000,
+          "redis_stock": 20000,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "read300": {
+      "requests": 358359,
+      "rps": 8015.72,
+      "p95_ms": 56,
+      "avg_ms": 35.01,
+      "errors": 0,
+      "first_http_s": 1796991159.918,
+      "last_http_s": 1796991204.625,
+      "outcomes": {
+        "success": 358359
+      },
+      "codes": {
+        "200": 358359
+      },
+      "accepted_unique_order_nos": 0,
+      "name": "read300",
+      "session": 223,
+      "mode": "read",
+      "route": "direct",
+      "start": 1796991157.9882154,
+      "end": 1796991208.128273,
+      "telemetry": [
+        {
+          "t": 1796991157.9959521,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 73.6
+        },
+        {
+          "t": 1796991160.0037348,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 17.2,
+          "memory_pct": 74.6
+        },
+        {
+          "t": 1796991162.023979,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 93.2,
+          "memory_pct": 75.0
+        },
+        {
+          "t": 1796991164.0795264,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.4,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991166.1263175,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.8,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991168.1552966,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.7,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991170.1837993,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.7,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796991172.2177413,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.4,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796991174.2445261,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.5,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991176.2739518,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.8,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991178.3049188,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.3,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991180.3362644,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.9,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991182.3729432,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.7,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796991184.4113872,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.9,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991186.44167,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.8,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991188.4925764,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 100.0,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991190.5294423,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.8,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991192.5560994,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.7,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991194.5901544,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.9,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991196.619375,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.8,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991198.6490765,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.7,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991200.6880374,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 100.0,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991202.7270958,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 99.5,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991204.7328,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 95.9,
+          "memory_pct": 75.6
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 3.51,
+        "orders": 0,
+        "samples": [
+          {
+            "t": 1796991208.1324153,
+            "lag": 0,
+            "orders": 0
+          },
+          {
+            "t": 1796991209.137043,
+            "lag": 0,
+            "orders": 0
+          }
+        ],
+        "audit": {
+          "session": 223,
+          "orders": {},
+          "active_quantity": 0,
+          "db_stock": 20000,
+          "redis_stock": 20000,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "read50": {
+      "requests": 326740,
+      "rps": 7312.89,
+      "p95_ms": 11,
+      "avg_ms": 6.23,
+      "errors": 0,
+      "first_http_s": 1796991056.712,
+      "last_http_s": 1796991101.392,
+      "outcomes": {
+        "success": 326740
+      },
+      "codes": {
+        "200": 326740
+      },
+      "accepted_unique_order_nos": 0,
+      "name": "read50",
+      "session": 223,
+      "mode": "read",
+      "route": "direct",
+      "start": 1796991054.6056874,
+      "end": 1796991106.1112592,
+      "telemetry": [
+        {
+          "t": 1796991054.6138155,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 71.8
+        },
+        {
+          "t": 1796991056.6184292,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 14.3,
+          "memory_pct": 72.8
+        },
+        {
+          "t": 1796991058.6249967,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 56.5,
+          "memory_pct": 74.4
+        },
+        {
+          "t": 1796991060.6363883,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 84.4,
+          "memory_pct": 74.5
+        },
+        {
+          "t": 1796991062.6491277,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 89.7,
+          "memory_pct": 74.5
+        },
+        {
+          "t": 1796991064.6599874,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 93.8,
+          "memory_pct": 74.6
+        },
+        {
+          "t": 1796991066.6703672,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 91.3,
+          "memory_pct": 74.4
+        },
+        {
+          "t": 1796991068.6808667,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 93.6,
+          "memory_pct": 74.4
+        },
+        {
+          "t": 1796991070.6920905,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 90.7,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991072.7010803,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 92.9,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991074.7114296,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 90.3,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991076.7234206,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 91.3,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991078.7343545,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 93.2,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991080.7429192,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 91.4,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991082.7549632,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 91.5,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991084.7664695,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 92.5,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991086.7753685,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 91.4,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991088.785315,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 94.0,
+          "memory_pct": 74.4
+        },
+        {
+          "t": 1796991090.7968168,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 92.9,
+          "memory_pct": 74.4
+        },
+        {
+          "t": 1796991092.8077998,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 92.0,
+          "memory_pct": 74.4
+        },
+        {
+          "t": 1796991094.8192575,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 89.9,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991096.8283594,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 91.3,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991098.8379285,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 90.7,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991100.847739,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 91.0,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991102.8531837,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 30.5,
+          "memory_pct": 74.3
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 4.72,
+        "orders": 0,
+        "samples": [
+          {
+            "t": 1796991106.115142,
+            "lag": 0,
+            "orders": 0
+          },
+          {
+            "t": 1796991107.1200652,
+            "lag": 0,
+            "orders": 0
+          }
+        ],
+        "audit": {
+          "session": 223,
+          "orders": {},
+          "active_quantity": 0,
+          "db_stock": 20000,
+          "redis_stock": 20000,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "warmoversell500": {
+      "requests": 1000,
+      "rps": 103.0,
+      "p95_ms": 117,
+      "avg_ms": 34.76,
+      "errors": 0,
+      "first_http_s": 1796991704.896,
+      "last_http_s": 1796991714.605,
+      "outcomes": {
+        "success": 500,
+        "accepted": 120,
+        "sold_out": 380
+      },
+      "codes": {
+        "200": 620,
+        "409": 380
+      },
+      "accepted_unique_order_nos": 120,
+      "name": "warmoversell500",
+      "session": 235,
+      "mode": "warmoversell",
+      "route": "direct",
+      "start": 1796991702.8784833,
+      "end": 1796991717.0843415,
+      "telemetry": [
+        {
+          "t": 1796991703.0407064,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 15.5,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991705.0453663,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 16.8,
+          "memory_pct": 75.9
+        },
+        {
+          "t": 1796991707.049524,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 7.4,
+          "memory_pct": 76.0
+        },
+        {
+          "t": 1796991709.054753,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 4.6,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991711.060038,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 4.0,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991713.0643303,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 6.3,
+          "memory_pct": 75.8
+        },
+        {
+          "t": 1796991715.0715625,
+          "lag": 62,
+          "orders": 58,
+          "cpu_pct": 9.9,
+          "memory_pct": 76.0
+        }
+      ],
+      "max_lag_sampled": 62,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.48,
+        "orders": 120,
+        "samples": [
+          {
+            "t": 1796991717.088182,
+            "lag": 0,
+            "orders": 120
+          },
+          {
+            "t": 1796991718.0927346,
+            "lag": 0,
+            "orders": 120
+          }
+        ],
+        "audit": {
+          "session": 235,
+          "orders": {
+            "0": 120
+          },
+          "active_quantity": 120,
+          "db_stock": 0,
+          "redis_stock": 0,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      },
+      "create_stats": {
+        "n": 500,
+        "rps": 4098.36,
+        "p95": 119,
+        "outcomes": {
+          "accepted": 120,
+          "sold_out": 380
+        },
+        "errors": 0
+      }
+    },
+    "write10": {
+      "requests": 3592,
+      "rps": 80.53,
+      "p95_ms": 14,
+      "avg_ms": 9.87,
+      "errors": 0,
+      "first_http_s": 1796991211.052,
+      "last_http_s": 1796991255.654,
+      "outcomes": {
+        "accepted": 3592
+      },
+      "codes": {
+        "200": 3592
+      },
+      "accepted_unique_order_nos": 3592,
+      "name": "write10",
+      "session": 224,
+      "mode": "write",
+      "route": "direct",
+      "start": 1796991209.1423116,
+      "end": 1796991257.2943234,
+      "telemetry": [
+        {
+          "t": 1796991209.150125,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 74.2
+        },
+        {
+          "t": 1796991211.1553402,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 18.1,
+          "memory_pct": 74.9
+        },
+        {
+          "t": 1796991213.159893,
+          "lag": 0,
+          "orders": 58,
+          "cpu_pct": 9.4,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991215.1713364,
+          "lag": 4,
+          "orders": 188,
+          "cpu_pct": 13.9,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991217.1762924,
+          "lag": 0,
+          "orders": 353,
+          "cpu_pct": 13.5,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991219.1820064,
+          "lag": 6,
+          "orders": 518,
+          "cpu_pct": 10.5,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991221.186312,
+          "lag": 0,
+          "orders": 684,
+          "cpu_pct": 9.8,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991223.1914892,
+          "lag": 0,
+          "orders": 852,
+          "cpu_pct": 7.8,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991225.196763,
+          "lag": 7,
+          "orders": 1015,
+          "cpu_pct": 8.7,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991227.2017267,
+          "lag": 0,
+          "orders": 1185,
+          "cpu_pct": 8.2,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991229.2059608,
+          "lag": 0,
+          "orders": 1355,
+          "cpu_pct": 8.9,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991231.210683,
+          "lag": 0,
+          "orders": 1526,
+          "cpu_pct": 7.6,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991233.2162685,
+          "lag": 3,
+          "orders": 1690,
+          "cpu_pct": 11.1,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991235.2210162,
+          "lag": 0,
+          "orders": 1863,
+          "cpu_pct": 8.0,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991237.226496,
+          "lag": 4,
+          "orders": 2031,
+          "cpu_pct": 9.2,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991239.231072,
+          "lag": 5,
+          "orders": 2200,
+          "cpu_pct": 13.5,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991241.2359605,
+          "lag": 0,
+          "orders": 2369,
+          "cpu_pct": 12.5,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991243.2405179,
+          "lag": 0,
+          "orders": 2544,
+          "cpu_pct": 10.2,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991245.2449725,
+          "lag": 8,
+          "orders": 2710,
+          "cpu_pct": 8.7,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991247.2496374,
+          "lag": 2,
+          "orders": 2881,
+          "cpu_pct": 11.3,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991249.2550054,
+          "lag": 1,
+          "orders": 3052,
+          "cpu_pct": 12.8,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991251.2613306,
+          "lag": 0,
+          "orders": 3221,
+          "cpu_pct": 11.7,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991253.2665222,
+          "lag": 6,
+          "orders": 3386,
+          "cpu_pct": 9.3,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991255.2708542,
+          "lag": 0,
+          "orders": 3554,
+          "cpu_pct": 8.7,
+          "memory_pct": 75.2
+        }
+      ],
+      "max_lag_sampled": 8,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 1.64,
+        "orders": 3592,
+        "samples": [
+          {
+            "t": 1796991257.2989626,
+            "lag": 0,
+            "orders": 3592
+          },
+          {
+            "t": 1796991258.3034198,
+            "lag": 0,
+            "orders": 3592
+          }
+        ],
+        "audit": {
+          "session": 224,
+          "orders": {
+            "0": 3592
+          },
+          "active_quantity": 3592,
+          "db_stock": 16408,
+          "redis_stock": 16408,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "write30": {
+      "requests": 10720,
+      "rps": 240.07,
+      "p95_ms": 15,
+      "avg_ms": 10.17,
+      "errors": 0,
+      "first_http_s": 1796991260.274,
+      "last_http_s": 1796991304.928,
+      "outcomes": {
+        "accepted": 10720
+      },
+      "codes": {
+        "200": 10720
+      },
+      "accepted_unique_order_nos": 10720,
+      "name": "write30",
+      "session": 225,
+      "mode": "write",
+      "route": "direct",
+      "start": 1796991258.3246546,
+      "end": 1796991308.507105,
+      "telemetry": [
+        {
+          "t": 1796991258.332475,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 74.3
+        },
+        {
+          "t": 1796991260.3390052,
+          "lag": 2,
+          "orders": 1,
+          "cpu_pct": 14.9,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991262.3438132,
+          "lag": 20,
+          "orders": 137,
+          "cpu_pct": 13.2,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991264.3489373,
+          "lag": 196,
+          "orders": 333,
+          "cpu_pct": 15.3,
+          "memory_pct": 75.1
+        },
+        {
+          "t": 1796991266.3539922,
+          "lag": 514,
+          "orders": 527,
+          "cpu_pct": 14.7,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991268.3589833,
+          "lag": 836,
+          "orders": 706,
+          "cpu_pct": 18.9,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991270.3645136,
+          "lag": 1140,
+          "orders": 899,
+          "cpu_pct": 18.4,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991272.3686335,
+          "lag": 1444,
+          "orders": 1100,
+          "cpu_pct": 14.4,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991274.3728793,
+          "lag": 1760,
+          "orders": 1294,
+          "cpu_pct": 15.0,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991276.380571,
+          "lag": 2057,
+          "orders": 1500,
+          "cpu_pct": 12.0,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991278.386048,
+          "lag": 2357,
+          "orders": 1705,
+          "cpu_pct": 12.3,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991280.3919795,
+          "lag": 2659,
+          "orders": 1898,
+          "cpu_pct": 11.8,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991282.3965862,
+          "lag": 2970,
+          "orders": 2085,
+          "cpu_pct": 16.1,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991284.4009511,
+          "lag": 3275,
+          "orders": 2286,
+          "cpu_pct": 12.1,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991286.406479,
+          "lag": 3593,
+          "orders": 2476,
+          "cpu_pct": 13.5,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991288.410568,
+          "lag": 3906,
+          "orders": 2660,
+          "cpu_pct": 13.9,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991290.4159462,
+          "lag": 4211,
+          "orders": 2854,
+          "cpu_pct": 17.1,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991292.4217923,
+          "lag": 4515,
+          "orders": 3051,
+          "cpu_pct": 11.9,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991294.4268935,
+          "lag": 4836,
+          "orders": 3230,
+          "cpu_pct": 17.5,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991296.4320455,
+          "lag": 5145,
+          "orders": 3417,
+          "cpu_pct": 14.9,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991298.4367306,
+          "lag": 5445,
+          "orders": 3621,
+          "cpu_pct": 16.2,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991300.4415743,
+          "lag": 5752,
+          "orders": 3829,
+          "cpu_pct": 17.7,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991302.4474852,
+          "lag": 6056,
+          "orders": 4037,
+          "cpu_pct": 13.0,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991304.4539957,
+          "lag": 6356,
+          "orders": 4244,
+          "cpu_pct": 11.7,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991306.4591515,
+          "lag": 6212,
+          "orders": 4509,
+          "cpu_pct": 10.2,
+          "memory_pct": 74.4
+        }
+      ],
+      "max_lag_sampled": 6356,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 46.8,
+        "orders": 10720,
+        "samples": [
+          {
+            "t": 1796991308.5114958,
+            "lag": 5926,
+            "orders": 4795
+          },
+          {
+            "t": 1796991309.516161,
+            "lag": 5784,
+            "orders": 4936
+          },
+          {
+            "t": 1796991310.5207336,
+            "lag": 5641,
+            "orders": 5079
+          },
+          {
+            "t": 1796991311.5250742,
+            "lag": 5496,
+            "orders": 5224
+          },
+          {
+            "t": 1796991312.5299835,
+            "lag": 5355,
+            "orders": 5365
+          },
+          {
+            "t": 1796991313.5346622,
+            "lag": 5211,
+            "orders": 5509
+          },
+          {
+            "t": 1796991314.5391917,
+            "lag": 5067,
+            "orders": 5654
+          },
+          {
+            "t": 1796991315.5438735,
+            "lag": 4925,
+            "orders": 5795
+          },
+          {
+            "t": 1796991316.5486872,
+            "lag": 4785,
+            "orders": 5935
+          },
+          {
+            "t": 1796991317.5534067,
+            "lag": 4639,
+            "orders": 6082
+          },
+          {
+            "t": 1796991318.5581481,
+            "lag": 4502,
+            "orders": 6218
+          },
+          {
+            "t": 1796991319.5629504,
+            "lag": 4361,
+            "orders": 6360
+          },
+          {
+            "t": 1796991320.5675042,
+            "lag": 4218,
+            "orders": 6503
+          },
+          {
+            "t": 1796991321.5725565,
+            "lag": 4105,
+            "orders": 6615
+          },
+          {
+            "t": 1796991322.5769484,
+            "lag": 3961,
+            "orders": 6759
+          },
+          {
+            "t": 1796991323.5813437,
+            "lag": 3819,
+            "orders": 6902
+          },
+          {
+            "t": 1796991324.5858643,
+            "lag": 3683,
+            "orders": 7037
+          },
+          {
+            "t": 1796991325.5915177,
+            "lag": 3544,
+            "orders": 7176
+          },
+          {
+            "t": 1796991326.5962207,
+            "lag": 3400,
+            "orders": 7321
+          },
+          {
+            "t": 1796991327.6013165,
+            "lag": 3265,
+            "orders": 7456
+          },
+          {
+            "t": 1796991328.606535,
+            "lag": 3134,
+            "orders": 7587
+          },
+          {
+            "t": 1796991329.612183,
+            "lag": 2995,
+            "orders": 7726
+          },
+          {
+            "t": 1796991330.6169827,
+            "lag": 2862,
+            "orders": 7858
+          },
+          {
+            "t": 1796991331.6217668,
+            "lag": 2721,
+            "orders": 8000
+          },
+          {
+            "t": 1796991332.6267788,
+            "lag": 2577,
+            "orders": 8143
+          },
+          {
+            "t": 1796991333.6322548,
+            "lag": 2437,
+            "orders": 8283
+          },
+          {
+            "t": 1796991334.6369696,
+            "lag": 2292,
+            "orders": 8429
+          },
+          {
+            "t": 1796991335.6414945,
+            "lag": 2156,
+            "orders": 8564
+          },
+          {
+            "t": 1796991336.6462295,
+            "lag": 2012,
+            "orders": 8709
+          },
+          {
+            "t": 1796991337.6515446,
+            "lag": 1872,
+            "orders": 8848
+          },
+          {
+            "t": 1796991338.6568367,
+            "lag": 1725,
+            "orders": 8995
+          },
+          {
+            "t": 1796991339.6618729,
+            "lag": 1587,
+            "orders": 9134
+          },
+          {
+            "t": 1796991340.666875,
+            "lag": 1444,
+            "orders": 9277
+          },
+          {
+            "t": 1796991341.6731644,
+            "lag": 1299,
+            "orders": 9422
+          },
+          {
+            "t": 1796991342.6786373,
+            "lag": 1156,
+            "orders": 9564
+          },
+          {
+            "t": 1796991343.6840675,
+            "lag": 1011,
+            "orders": 9709
+          },
+          {
+            "t": 1796991344.6890194,
+            "lag": 871,
+            "orders": 9849
+          },
+          {
+            "t": 1796991345.6941276,
+            "lag": 727,
+            "orders": 9994
+          },
+          {
+            "t": 1796991346.6993563,
+            "lag": 581,
+            "orders": 10139
+          },
+          {
+            "t": 1796991347.705936,
+            "lag": 439,
+            "orders": 10281
+          },
+          {
+            "t": 1796991348.711275,
+            "lag": 299,
+            "orders": 10421
+          },
+          {
+            "t": 1796991349.7159722,
+            "lag": 161,
+            "orders": 10559
+          },
+          {
+            "t": 1796991350.7239156,
+            "lag": 16,
+            "orders": 10705
+          },
+          {
+            "t": 1796991351.729866,
+            "lag": 0,
+            "orders": 10720
+          },
+          {
+            "t": 1796991352.736839,
+            "lag": 0,
+            "orders": 10720
+          }
+        ],
+        "audit": {
+          "session": 225,
+          "orders": {
+            "0": 10720
+          },
+          "active_quantity": 10720,
+          "db_stock": 9280,
+          "redis_stock": 9280,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "write60": {
+      "requests": 12000,
+      "rps": 455.75,
+      "p95_ms": 18,
+      "avg_ms": 11.89,
+      "errors": 0,
+      "first_http_s": 1796991354.801,
+      "last_http_s": 1796991381.131,
+      "outcomes": {
+        "accepted": 12000
+      },
+      "codes": {
+        "200": 12000
+      },
+      "accepted_unique_order_nos": 12000,
+      "name": "write60",
+      "session": 226,
+      "mode": "write",
+      "route": "direct",
+      "start": 1796991352.76812,
+      "end": 1796991382.905853,
+      "telemetry": [
+        {
+          "t": 1796991352.777085,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 74.2
+        },
+        {
+          "t": 1796991354.7824228,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 22.5,
+          "memory_pct": 75.2
+        },
+        {
+          "t": 1796991356.7869804,
+          "lag": 114,
+          "orders": 179,
+          "cpu_pct": 17.4,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991358.791754,
+          "lag": 651,
+          "orders": 381,
+          "cpu_pct": 20.5,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991360.796458,
+          "lag": 1463,
+          "orders": 565,
+          "cpu_pct": 23.0,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991362.8017607,
+          "lag": 2275,
+          "orders": 738,
+          "cpu_pct": 18.6,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991364.8072333,
+          "lag": 3094,
+          "orders": 902,
+          "cpu_pct": 20.1,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991366.8119068,
+          "lag": 3915,
+          "orders": 1067,
+          "cpu_pct": 16.6,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991368.8168716,
+          "lag": 4721,
+          "orders": 1231,
+          "cpu_pct": 17.9,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991370.8211713,
+          "lag": 5546,
+          "orders": 1388,
+          "cpu_pct": 22.6,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796991372.8256023,
+          "lag": 6360,
+          "orders": 1550,
+          "cpu_pct": 16.0,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796991374.8303838,
+          "lag": 7173,
+          "orders": 1723,
+          "cpu_pct": 18.5,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991376.8344676,
+          "lag": 7980,
+          "orders": 1899,
+          "cpu_pct": 16.5,
+          "memory_pct": 75.3
+        },
+        {
+          "t": 1796991378.8394287,
+          "lag": 8803,
+          "orders": 2077,
+          "cpu_pct": 23.0,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796991380.844294,
+          "lag": 9610,
+          "orders": 2253,
+          "cpu_pct": 16.0,
+          "memory_pct": 75.3
+        }
+      ],
+      "max_lag_sampled": 9610,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 94.25,
+        "orders": 12000,
+        "samples": [
+          {
+            "t": 1796991382.9104524,
+            "lag": 9472,
+            "orders": 2528
+          },
+          {
+            "t": 1796991383.9148526,
+            "lag": 9326,
+            "orders": 2674
+          },
+          {
+            "t": 1796991384.9200888,
+            "lag": 9182,
+            "orders": 2818
+          },
+          {
+            "t": 1796991385.9246044,
+            "lag": 9039,
+            "orders": 2961
+          },
+          {
+            "t": 1796991386.9288905,
+            "lag": 8896,
+            "orders": 3104
+          },
+          {
+            "t": 1796991387.9345767,
+            "lag": 8758,
+            "orders": 3243
+          },
+          {
+            "t": 1796991388.93954,
+            "lag": 8624,
+            "orders": 3376
+          },
+          {
+            "t": 1796991389.9437306,
+            "lag": 8493,
+            "orders": 3507
+          },
+          {
+            "t": 1796991390.9486542,
+            "lag": 8399,
+            "orders": 3601
+          },
+          {
+            "t": 1796991391.9530897,
+            "lag": 8300,
+            "orders": 3700
+          },
+          {
+            "t": 1796991392.9579868,
+            "lag": 8195,
+            "orders": 3805
+          },
+          {
+            "t": 1796991393.9625728,
+            "lag": 8098,
+            "orders": 3902
+          },
+          {
+            "t": 1796991394.9670143,
+            "lag": 7999,
+            "orders": 4001
+          },
+          {
+            "t": 1796991395.9714754,
+            "lag": 7900,
+            "orders": 4100
+          },
+          {
+            "t": 1796991396.9757109,
+            "lag": 7800,
+            "orders": 4200
+          },
+          {
+            "t": 1796991397.9802766,
+            "lag": 7697,
+            "orders": 4303
+          },
+          {
+            "t": 1796991398.9853005,
+            "lag": 7595,
+            "orders": 4405
+          },
+          {
+            "t": 1796991399.9897115,
+            "lag": 7497,
+            "orders": 4504
+          },
+          {
+            "t": 1796991400.9948628,
+            "lag": 7397,
+            "orders": 4604
+          },
+          {
+            "t": 1796991401.9997525,
+            "lag": 7293,
+            "orders": 4708
+          },
+          {
+            "t": 1796991403.0045586,
+            "lag": 7192,
+            "orders": 4808
+          },
+          {
+            "t": 1796991404.0086155,
+            "lag": 7089,
+            "orders": 4911
+          },
+          {
+            "t": 1796991405.0127409,
+            "lag": 6984,
+            "orders": 5017
+          },
+          {
+            "t": 1796991406.019802,
+            "lag": 6887,
+            "orders": 5113
+          },
+          {
+            "t": 1796991407.0253665,
+            "lag": 6783,
+            "orders": 5217
+          },
+          {
+            "t": 1796991408.0298412,
+            "lag": 6678,
+            "orders": 5322
+          },
+          {
+            "t": 1796991409.0346355,
+            "lag": 6577,
+            "orders": 5424
+          },
+          {
+            "t": 1796991410.0392969,
+            "lag": 6476,
+            "orders": 5524
+          },
+          {
+            "t": 1796991411.0446622,
+            "lag": 6372,
+            "orders": 5629
+          },
+          {
+            "t": 1796991412.049402,
+            "lag": 6270,
+            "orders": 5730
+          },
+          {
+            "t": 1796991413.054072,
+            "lag": 6170,
+            "orders": 5830
+          },
+          {
+            "t": 1796991414.0590825,
+            "lag": 6068,
+            "orders": 5932
+          },
+          {
+            "t": 1796991415.064135,
+            "lag": 5966,
+            "orders": 6035
+          },
+          {
+            "t": 1796991416.0699098,
+            "lag": 5864,
+            "orders": 6137
+          },
+          {
+            "t": 1796991417.0757089,
+            "lag": 5760,
+            "orders": 6240
+          },
+          {
+            "t": 1796991418.08056,
+            "lag": 5660,
+            "orders": 6340
+          },
+          {
+            "t": 1796991419.0856078,
+            "lag": 5562,
+            "orders": 6438
+          },
+          {
+            "t": 1796991420.090037,
+            "lag": 5467,
+            "orders": 6533
+          },
+          {
+            "t": 1796991421.0951302,
+            "lag": 5379,
+            "orders": 6621
+          },
+          {
+            "t": 1796991422.0997798,
+            "lag": 5278,
+            "orders": 6722
+          },
+          {
+            "t": 1796991423.1045911,
+            "lag": 5174,
+            "orders": 6826
+          },
+          {
+            "t": 1796991424.1096575,
+            "lag": 5070,
+            "orders": 6930
+          },
+          {
+            "t": 1796991425.113933,
+            "lag": 4966,
+            "orders": 7034
+          },
+          {
+            "t": 1796991426.1190755,
+            "lag": 4859,
+            "orders": 7141
+          },
+          {
+            "t": 1796991427.1240842,
+            "lag": 4755,
+            "orders": 7245
+          },
+          {
+            "t": 1796991428.1303387,
+            "lag": 4649,
+            "orders": 7352
+          },
+          {
+            "t": 1796991429.1356611,
+            "lag": 4543,
+            "orders": 7457
+          },
+          {
+            "t": 1796991430.1405113,
+            "lag": 4441,
+            "orders": 7559
+          },
+          {
+            "t": 1796991431.1459367,
+            "lag": 4334,
+            "orders": 7666
+          },
+          {
+            "t": 1796991432.1505365,
+            "lag": 4227,
+            "orders": 7774
+          },
+          {
+            "t": 1796991433.1554332,
+            "lag": 4135,
+            "orders": 7865
+          },
+          {
+            "t": 1796991434.1619163,
+            "lag": 4042,
+            "orders": 7959
+          },
+          {
+            "t": 1796991435.167304,
+            "lag": 3934,
+            "orders": 8066
+          },
+          {
+            "t": 1796991436.1720588,
+            "lag": 3827,
+            "orders": 8173
+          },
+          {
+            "t": 1796991437.1774955,
+            "lag": 3722,
+            "orders": 8278
+          },
+          {
+            "t": 1796991438.182646,
+            "lag": 3616,
+            "orders": 8384
+          },
+          {
+            "t": 1796991439.187394,
+            "lag": 3514,
+            "orders": 8487
+          },
+          {
+            "t": 1796991440.1933281,
+            "lag": 3412,
+            "orders": 8589
+          },
+          {
+            "t": 1796991441.1983044,
+            "lag": 3306,
+            "orders": 8694
+          },
+          {
+            "t": 1796991442.2038727,
+            "lag": 3205,
+            "orders": 8796
+          },
+          {
+            "t": 1796991443.2092023,
+            "lag": 3107,
+            "orders": 8894
+          },
+          {
+            "t": 1796991444.2138968,
+            "lag": 3008,
+            "orders": 8993
+          },
+          {
+            "t": 1796991445.2192874,
+            "lag": 2905,
+            "orders": 9095
+          },
+          {
+            "t": 1796991446.2245276,
+            "lag": 2801,
+            "orders": 9199
+          },
+          {
+            "t": 1796991447.2299335,
+            "lag": 2699,
+            "orders": 9302
+          },
+          {
+            "t": 1796991448.235671,
+            "lag": 2601,
+            "orders": 9399
+          },
+          {
+            "t": 1796991449.2407017,
+            "lag": 2508,
+            "orders": 9492
+          },
+          {
+            "t": 1796991450.245906,
+            "lag": 2414,
+            "orders": 9587
+          },
+          {
+            "t": 1796991451.251137,
+            "lag": 2323,
+            "orders": 9678
+          },
+          {
+            "t": 1796991452.2563226,
+            "lag": 2230,
+            "orders": 9771
+          },
+          {
+            "t": 1796991453.2612488,
+            "lag": 2125,
+            "orders": 9875
+          },
+          {
+            "t": 1796991454.2668998,
+            "lag": 2020,
+            "orders": 9981
+          },
+          {
+            "t": 1796991455.2720761,
+            "lag": 1916,
+            "orders": 10084
+          },
+          {
+            "t": 1796991456.277387,
+            "lag": 1811,
+            "orders": 10189
+          },
+          {
+            "t": 1796991457.2828963,
+            "lag": 1708,
+            "orders": 10292
+          },
+          {
+            "t": 1796991458.2880108,
+            "lag": 1604,
+            "orders": 10396
+          },
+          {
+            "t": 1796991459.292877,
+            "lag": 1498,
+            "orders": 10502
+          },
+          {
+            "t": 1796991460.2981215,
+            "lag": 1394,
+            "orders": 10606
+          },
+          {
+            "t": 1796991461.303105,
+            "lag": 1293,
+            "orders": 10707
+          },
+          {
+            "t": 1796991462.3085387,
+            "lag": 1192,
+            "orders": 10808
+          },
+          {
+            "t": 1796991463.3155334,
+            "lag": 1084,
+            "orders": 10917
+          },
+          {
+            "t": 1796991464.321849,
+            "lag": 982,
+            "orders": 11019
+          },
+          {
+            "t": 1796991465.3269892,
+            "lag": 882,
+            "orders": 11118
+          },
+          {
+            "t": 1796991466.3323445,
+            "lag": 793,
+            "orders": 11208
+          },
+          {
+            "t": 1796991467.338147,
+            "lag": 698,
+            "orders": 11302
+          },
+          {
+            "t": 1796991468.3433793,
+            "lag": 608,
+            "orders": 11392
+          },
+          {
+            "t": 1796991469.3486667,
+            "lag": 515,
+            "orders": 11485
+          },
+          {
+            "t": 1796991470.3542292,
+            "lag": 419,
+            "orders": 11582
+          },
+          {
+            "t": 1796991471.3593726,
+            "lag": 338,
+            "orders": 11662
+          },
+          {
+            "t": 1796991472.365368,
+            "lag": 245,
+            "orders": 11755
+          },
+          {
+            "t": 1796991473.3701992,
+            "lag": 150,
+            "orders": 11850
+          },
+          {
+            "t": 1796991474.375524,
+            "lag": 58,
+            "orders": 11942
+          },
+          {
+            "t": 1796991475.3811026,
+            "lag": 0,
+            "orders": 12000
+          },
+          {
+            "t": 1796991476.3874943,
+            "lag": 0,
+            "orders": 12000
+          }
+        ],
+        "audit": {
+          "session": 226,
+          "orders": {
+            "0": 12000
+          },
+          "active_quantity": 12000,
+          "db_stock": 8000,
+          "redis_stock": 8000,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    }
+  },
+  "nginx": {
+    "changedkey": {
+      "requests": 20,
+      "rps": 512.82,
+      "p95_ms": 39,
+      "avg_ms": 38.75,
+      "errors": 0,
+      "first_http_s": 1796992217.596,
+      "last_http_s": 1796992217.635,
+      "outcomes": {
+        "idempotency_conflict": 20
+      },
+      "codes": {
+        "409": 20
+      },
+      "accepted_unique_order_nos": 0,
+      "name": "changedkey",
+      "session": 228,
+      "mode": "changed",
+      "route": "nginx",
+      "start": 1796992215.0749032,
+      "end": 1796992221.1085072,
+      "telemetry": [
+        {
+          "t": 1796992215.0830588,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 21.1,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796992217.087722,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 14.9,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992219.0924785,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 5.6,
+          "memory_pct": 76.4
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 3.48,
+        "orders": 1,
+        "samples": [
+          {
+            "t": 1796992221.1124299,
+            "lag": 0,
+            "orders": 1
+          },
+          {
+            "t": 1796992222.1167154,
+            "lag": 0,
+            "orders": 1
+          }
+        ],
+        "audit": {
+          "session": 228,
+          "orders": {
+            "0": 1
+          },
+          "active_quantity": 1,
+          "db_stock": 19999,
+          "redis_stock": 19999,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "holder100": {
+      "requests": 100,
+      "rps": 1162.79,
+      "p95_ms": 84,
+      "avg_ms": 82.71,
+      "errors": 0,
+      "first_http_s": 1796992224.759,
+      "last_http_s": 1796992224.845,
+      "outcomes": {
+        "holder_conflict": 99,
+        "accepted": 1
+      },
+      "codes": {
+        "409": 99,
+        "200": 1
+      },
+      "accepted_unique_order_nos": 1,
+      "name": "holder100",
+      "session": 229,
+      "mode": "holder",
+      "route": "nginx",
+      "start": 1796992222.12154,
+      "end": 1796992228.1751297,
+      "telemetry": [
+        {
+          "t": 1796992222.1449633,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796992224.1496797,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 14.8,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992226.1538734,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 11.0,
+          "memory_pct": 76.7
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 3.33,
+        "orders": 1,
+        "samples": [
+          {
+            "t": 1796992228.1786387,
+            "lag": 0,
+            "orders": 1
+          },
+          {
+            "t": 1796992229.182821,
+            "lag": 0,
+            "orders": 1
+          }
+        ],
+        "audit": {
+          "session": 229,
+          "orders": {
+            "0": 1
+          },
+          "active_quantity": 1,
+          "db_stock": 19999,
+          "redis_stock": 19999,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "idempotency200": {
+      "requests": 200,
+      "rps": 1724.14,
+      "p95_ms": 115,
+      "avg_ms": 110.97,
+      "errors": 0,
+      "first_http_s": 1796992210.688,
+      "last_http_s": 1796992210.804,
+      "outcomes": {
+        "accepted": 200
+      },
+      "codes": {
+        "200": 200
+      },
+      "accepted_unique_order_nos": 1,
+      "name": "idempotency200",
+      "session": 228,
+      "mode": "idem",
+      "route": "nginx",
+      "start": 1796992208.033847,
+      "end": 1796992214.0629241,
+      "telemetry": [
+        {
+          "t": 1796992208.0426323,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796992210.0473263,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 17.4,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992212.0533292,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 16.3,
+          "memory_pct": 76.8
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 3.26,
+        "orders": 1,
+        "samples": [
+          {
+            "t": 1796992214.0668335,
+            "lag": 0,
+            "orders": 1
+          },
+          {
+            "t": 1796992215.0708134,
+            "lag": 0,
+            "orders": 1
+          }
+        ],
+        "audit": {
+          "session": 228,
+          "orders": {
+            "0": 1
+          },
+          "active_quantity": 1,
+          "db_stock": 19999,
+          "redis_stock": 19999,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "journey30": {
+      "requests": 16192,
+      "rps": 181.35,
+      "p95_ms": 16,
+      "avg_ms": 6.53,
+      "errors": 0,
+      "first_http_s": 1796992238.55,
+      "last_http_s": 1796992327.836,
+      "outcomes": {
+        "success": 4052,
+        "accepted": 4051,
+        "persisted": 4044,
+        "paid": 2022,
+        "cancelled": 2022,
+        "awaiting_persistence": 1
+      },
+      "codes": {
+        "200": 16191,
+        "404": 1
+      },
+      "accepted_unique_order_nos": 4051,
+      "name": "journey30",
+      "session": 230,
+      "mode": "journey",
+      "route": "nginx",
+      "start": 1796992236.241444,
+      "end": 1796992330.560088,
+      "telemetry": [
+        {
+          "t": 1796992236.2504969,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796992238.254858,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 17.3,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992240.2591922,
+          "lag": 0,
+          "orders": 24,
+          "cpu_pct": 12.8,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992242.2635937,
+          "lag": 0,
+          "orders": 87,
+          "cpu_pct": 13.5,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992244.2678862,
+          "lag": 0,
+          "orders": 179,
+          "cpu_pct": 14.9,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992246.2721415,
+          "lag": 0,
+          "orders": 273,
+          "cpu_pct": 10.4,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992248.2764165,
+          "lag": 1,
+          "orders": 364,
+          "cpu_pct": 11.6,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992250.2809014,
+          "lag": 0,
+          "orders": 457,
+          "cpu_pct": 9.9,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992252.285294,
+          "lag": 0,
+          "orders": 553,
+          "cpu_pct": 11.5,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992254.2907224,
+          "lag": 0,
+          "orders": 646,
+          "cpu_pct": 10.2,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992256.2953339,
+          "lag": 0,
+          "orders": 740,
+          "cpu_pct": 10.3,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992258.2994754,
+          "lag": 0,
+          "orders": 831,
+          "cpu_pct": 10.2,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992260.303722,
+          "lag": 2,
+          "orders": 925,
+          "cpu_pct": 15.2,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992262.3077059,
+          "lag": 2,
+          "orders": 1019,
+          "cpu_pct": 11.0,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992264.3122833,
+          "lag": 0,
+          "orders": 1111,
+          "cpu_pct": 9.3,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992266.3165011,
+          "lag": 2,
+          "orders": 1203,
+          "cpu_pct": 11.6,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992268.3220618,
+          "lag": 0,
+          "orders": 1296,
+          "cpu_pct": 10.0,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992270.3263674,
+          "lag": 3,
+          "orders": 1391,
+          "cpu_pct": 11.4,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992272.3325686,
+          "lag": 2,
+          "orders": 1484,
+          "cpu_pct": 11.9,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992274.338242,
+          "lag": 3,
+          "orders": 1577,
+          "cpu_pct": 12.4,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992276.3429642,
+          "lag": 0,
+          "orders": 1670,
+          "cpu_pct": 9.3,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992278.3471394,
+          "lag": 3,
+          "orders": 1762,
+          "cpu_pct": 11.1,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992280.3515077,
+          "lag": 3,
+          "orders": 1857,
+          "cpu_pct": 11.1,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992282.3573246,
+          "lag": 2,
+          "orders": 1950,
+          "cpu_pct": 9.9,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992284.3616598,
+          "lag": 1,
+          "orders": 2042,
+          "cpu_pct": 8.7,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992286.3665855,
+          "lag": 0,
+          "orders": 2133,
+          "cpu_pct": 10.6,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992288.37239,
+          "lag": 1,
+          "orders": 2227,
+          "cpu_pct": 12.5,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992290.3770707,
+          "lag": 1,
+          "orders": 2318,
+          "cpu_pct": 15.6,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992292.3817067,
+          "lag": 0,
+          "orders": 2412,
+          "cpu_pct": 9.5,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992294.386408,
+          "lag": 0,
+          "orders": 2505,
+          "cpu_pct": 9.6,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992296.391241,
+          "lag": 0,
+          "orders": 2597,
+          "cpu_pct": 10.3,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992298.3965302,
+          "lag": 0,
+          "orders": 2689,
+          "cpu_pct": 8.3,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992300.402726,
+          "lag": 1,
+          "orders": 2783,
+          "cpu_pct": 11.8,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992302.4087858,
+          "lag": 3,
+          "orders": 2876,
+          "cpu_pct": 12.7,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992304.4135618,
+          "lag": 3,
+          "orders": 2968,
+          "cpu_pct": 13.7,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992306.4185116,
+          "lag": 0,
+          "orders": 3063,
+          "cpu_pct": 12.6,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992308.423579,
+          "lag": 0,
+          "orders": 3156,
+          "cpu_pct": 9.6,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992310.4276693,
+          "lag": 0,
+          "orders": 3248,
+          "cpu_pct": 11.2,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992312.4324598,
+          "lag": 1,
+          "orders": 3341,
+          "cpu_pct": 11.2,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992314.4374418,
+          "lag": 1,
+          "orders": 3434,
+          "cpu_pct": 10.5,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992316.4417806,
+          "lag": 0,
+          "orders": 3525,
+          "cpu_pct": 9.9,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992318.447412,
+          "lag": 0,
+          "orders": 3615,
+          "cpu_pct": 12.1,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992320.4525785,
+          "lag": 0,
+          "orders": 3709,
+          "cpu_pct": 14.1,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992322.4574249,
+          "lag": 0,
+          "orders": 3801,
+          "cpu_pct": 9.9,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992324.4627094,
+          "lag": 1,
+          "orders": 3893,
+          "cpu_pct": 9.7,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992326.467728,
+          "lag": 1,
+          "orders": 3987,
+          "cpu_pct": 7.6,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992328.4725244,
+          "lag": 0,
+          "orders": 4051,
+          "cpu_pct": 9.7,
+          "memory_pct": 76.4
+        }
+      ],
+      "max_lag_sampled": 3,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.73,
+        "orders": 4051,
+        "samples": [
+          {
+            "t": 1796992330.5647607,
+            "lag": 0,
+            "orders": 4051
+          },
+          {
+            "t": 1796992331.569686,
+            "lag": 0,
+            "orders": 4051
+          }
+        ],
+        "audit": {
+          "session": 230,
+          "orders": {
+            "0": 7,
+            "1": 2022,
+            "2": 2022
+          },
+          "active_quantity": 2029,
+          "db_stock": 17971,
+          "redis_stock": 17971,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "oversell500": {
+      "requests": 500,
+      "rps": 1633.99,
+      "p95_ms": 298,
+      "avg_ms": 254.5,
+      "errors": 0,
+      "first_http_s": 1796992232.868,
+      "last_http_s": 1796992233.174,
+      "outcomes": {
+        "sold_out": 380,
+        "accepted": 120
+      },
+      "codes": {
+        "409": 380,
+        "200": 120
+      },
+      "accepted_unique_order_nos": 120,
+      "name": "oversell500",
+      "session": 227,
+      "mode": "oversell",
+      "route": "nginx",
+      "start": 1796992229.1871245,
+      "end": 1796992235.2278035,
+      "telemetry": [
+        {
+          "t": 1796992229.1955602,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 60.0,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796992231.199879,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 17.1,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992233.2043595,
+          "lag": 115,
+          "orders": 5,
+          "cpu_pct": 17.5,
+          "memory_pct": 77.3
+        }
+      ],
+      "max_lag_sampled": 115,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.06,
+        "orders": 120,
+        "samples": [
+          {
+            "t": 1796992235.2322478,
+            "lag": 0,
+            "orders": 120
+          },
+          {
+            "t": 1796992236.2364564,
+            "lag": 0,
+            "orders": 120
+          }
+        ],
+        "audit": {
+          "session": 227,
+          "orders": {
+            "0": 120
+          },
+          "active_quantity": 120,
+          "db_stock": 0,
+          "redis_stock": 0,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "read150": {
+      "requests": 227584,
+      "rps": 5095.7,
+      "p95_ms": 70,
+      "avg_ms": 27.75,
+      "errors": 0,
+      "first_http_s": 1796991868.032,
+      "last_http_s": 1796991912.694,
+      "outcomes": {
+        "success": 227584
+      },
+      "codes": {
+        "200": 227584
+      },
+      "accepted_unique_order_nos": 0,
+      "name": "read150",
+      "session": 223,
+      "mode": "read",
+      "route": "nginx",
+      "start": 1796991866.1341732,
+      "end": 1796991915.4464927,
+      "telemetry": [
+        {
+          "t": 1796991866.1428704,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796991868.1475182,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 18.0,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796991870.163224,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 83.8,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991872.178608,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 75.0,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991874.1943805,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 66.0,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991876.2081227,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 74.8,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991878.2228415,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 71.8,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991880.257197,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 66.4,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991882.2707603,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 70.3,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991884.302199,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 85.7,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991886.31567,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 73.9,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991888.330849,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 65.2,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991890.3463175,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 86.4,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991892.3624265,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 65.8,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991894.3748193,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 69.3,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991896.385515,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 78.0,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991898.4018474,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 78.6,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991900.4221087,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 83.6,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991902.461927,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 73.1,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991904.4765747,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 63.7,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991906.4890404,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 60.1,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991908.5050225,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 61.7,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991910.5153408,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 58.3,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991912.5680737,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 68.3,
+          "memory_pct": 76.8
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.76,
+        "orders": 0,
+        "samples": [
+          {
+            "t": 1796991915.4502761,
+            "lag": 0,
+            "orders": 0
+          },
+          {
+            "t": 1796991916.454219,
+            "lag": 0,
+            "orders": 0
+          }
+        ],
+        "audit": {
+          "session": 223,
+          "orders": {},
+          "active_quantity": 0,
+          "db_stock": 20000,
+          "redis_stock": 20000,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "read300": {
+      "requests": 233608,
+      "rps": 5224.38,
+      "p95_ms": 114,
+      "avg_ms": 54.26,
+      "errors": 0,
+      "first_http_s": 1796991918.397,
+      "last_http_s": 1796991963.112,
+      "outcomes": {
+        "success": 233608
+      },
+      "codes": {
+        "200": 233608
+      },
+      "accepted_unique_order_nos": 0,
+      "name": "read300",
+      "session": 223,
+      "mode": "read",
+      "route": "nginx",
+      "start": 1796991916.4588265,
+      "end": 1796991965.8955312,
+      "telemetry": [
+        {
+          "t": 1796991916.4672494,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991918.475712,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 17.1,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991920.489367,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 73.4,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991922.511633,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 60.9,
+          "memory_pct": 77.2
+        },
+        {
+          "t": 1796991924.5361462,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 74.5,
+          "memory_pct": 77.1
+        },
+        {
+          "t": 1796991926.5605211,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 78.2,
+          "memory_pct": 77.2
+        },
+        {
+          "t": 1796991928.5844102,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 83.8,
+          "memory_pct": 77.1
+        },
+        {
+          "t": 1796991930.6012514,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 75.9,
+          "memory_pct": 77.1
+        },
+        {
+          "t": 1796991932.6366007,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 76.6,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991934.6585977,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 68.3,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991936.6825755,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 72.0,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991938.7040637,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 71.1,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991940.7333486,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 61.0,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991942.7576797,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 72.4,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991944.7765267,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 79.3,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991946.8313298,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 73.8,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991948.8546846,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 70.7,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991950.8690634,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 80.6,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991952.8969257,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 76.6,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991954.919332,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 65.7,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991956.9468026,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 87.7,
+          "memory_pct": 77.1
+        },
+        {
+          "t": 1796991958.972397,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 84.0,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991960.9853594,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 67.1,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991963.0080137,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 79.3,
+          "memory_pct": 76.9
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.79,
+        "orders": 0,
+        "samples": [
+          {
+            "t": 1796991965.8992343,
+            "lag": 0,
+            "orders": 0
+          },
+          {
+            "t": 1796991966.9033754,
+            "lag": 0,
+            "orders": 0
+          }
+        ],
+        "audit": {
+          "session": 223,
+          "orders": {},
+          "active_quantity": 0,
+          "db_stock": 20000,
+          "redis_stock": 20000,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "read50": {
+      "requests": 229392,
+      "rps": 5133.3,
+      "p95_ms": 13,
+      "avg_ms": 9.06,
+      "errors": 0,
+      "first_http_s": 1796991817.907,
+      "last_http_s": 1796991862.594,
+      "outcomes": {
+        "success": 229392
+      },
+      "codes": {
+        "200": 229392
+      },
+      "accepted_unique_order_nos": 0,
+      "name": "read50",
+      "session": 223,
+      "mode": "read",
+      "route": "nginx",
+      "start": 1796991816.0265672,
+      "end": 1796991865.1216176,
+      "telemetry": [
+        {
+          "t": 1796991816.035164,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.7
+        },
+        {
+          "t": 1796991818.0401583,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 17.7,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991820.0477607,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 56.4,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991822.0577161,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 66.3,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991824.066115,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 73.4,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991826.0739477,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 71.4,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991828.0830731,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 67.2,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991830.092341,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 78.0,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991832.1018803,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 77.6,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991834.1100242,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 74.4,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991836.1183634,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 74.1,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796991838.1275594,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 71.7,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991840.1371987,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 82.9,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991842.1468627,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 73.0,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991844.1556804,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 72.9,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991846.163358,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 80.7,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991848.173446,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 70.3,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991850.1813602,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 68.1,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991852.1903865,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 73.6,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991854.1982877,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 73.1,
+          "memory_pct": 76.9
+        },
+        {
+          "t": 1796991856.2076566,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 72.8,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991858.2163775,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 64.4,
+          "memory_pct": 77.0
+        },
+        {
+          "t": 1796991860.2252684,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 74.6,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796991862.2378628,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 75.6,
+          "memory_pct": 76.5
+        }
+      ],
+      "max_lag_sampled": 0,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.53,
+        "orders": 0,
+        "samples": [
+          {
+            "t": 1796991865.1254058,
+            "lag": 0,
+            "orders": 0
+          },
+          {
+            "t": 1796991866.129446,
+            "lag": 0,
+            "orders": 0
+          }
+        ],
+        "audit": {
+          "session": 223,
+          "orders": {},
+          "active_quantity": 0,
+          "db_stock": 20000,
+          "redis_stock": 20000,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "warmoversell500": {
+      "requests": 1000,
+      "rps": 102.66,
+      "p95_ms": 149,
+      "avg_ms": 63.54,
+      "errors": 0,
+      "first_http_s": 1796992333.5,
+      "last_http_s": 1796992343.241,
+      "outcomes": {
+        "success": 500,
+        "accepted": 120,
+        "sold_out": 380
+      },
+      "codes": {
+        "200": 620,
+        "409": 380
+      },
+      "accepted_unique_order_nos": 120,
+      "name": "warmoversell500",
+      "session": 235,
+      "mode": "warmoversell",
+      "route": "nginx",
+      "start": 1796992331.604117,
+      "end": 1796992345.652029,
+      "telemetry": [
+        {
+          "t": 1796992331.6125739,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.4
+        },
+        {
+          "t": 1796992333.6174285,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 16.6,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992335.6219895,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 12.4,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992337.626286,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 8.3,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992339.63064,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 7.7,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992341.6347558,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 8.2,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992343.6390986,
+          "lag": 85,
+          "orders": 35,
+          "cpu_pct": 16.3,
+          "memory_pct": 76.7
+        }
+      ],
+      "max_lag_sampled": 85,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 2.41,
+        "orders": 120,
+        "samples": [
+          {
+            "t": 1796992345.6559374,
+            "lag": 0,
+            "orders": 120
+          },
+          {
+            "t": 1796992346.6602523,
+            "lag": 0,
+            "orders": 120
+          }
+        ],
+        "audit": {
+          "session": 235,
+          "orders": {
+            "0": 120
+          },
+          "active_quantity": 120,
+          "db_stock": 0,
+          "redis_stock": 0,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      },
+      "create_stats": {
+        "n": 500,
+        "rps": 3086.42,
+        "p95": 151,
+        "outcomes": {
+          "accepted": 120,
+          "sold_out": 380
+        },
+        "errors": 0
+      }
+    },
+    "write10": {
+      "requests": 3536,
+      "rps": 79.37,
+      "p95_ms": 16,
+      "avg_ms": 10.76,
+      "errors": 0,
+      "first_http_s": 1796991968.79,
+      "last_http_s": 1796992013.339,
+      "outcomes": {
+        "accepted": 3536
+      },
+      "codes": {
+        "200": 3536
+      },
+      "accepted_unique_order_nos": 3536,
+      "name": "write10",
+      "session": 224,
+      "mode": "write",
+      "route": "nginx",
+      "start": 1796991966.9078686,
+      "end": 1796992015.0517604,
+      "telemetry": [
+        {
+          "t": 1796991966.9157462,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796991968.9208076,
+          "lag": 0,
+          "orders": 1,
+          "cpu_pct": 16.7,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796991970.9255333,
+          "lag": 0,
+          "orders": 60,
+          "cpu_pct": 10.0,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796991972.9301708,
+          "lag": 0,
+          "orders": 192,
+          "cpu_pct": 12.7,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796991974.9343295,
+          "lag": 8,
+          "orders": 355,
+          "cpu_pct": 10.6,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796991976.9390845,
+          "lag": 5,
+          "orders": 519,
+          "cpu_pct": 10.7,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796991978.94363,
+          "lag": 4,
+          "orders": 682,
+          "cpu_pct": 8.8,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796991980.9484227,
+          "lag": 3,
+          "orders": 847,
+          "cpu_pct": 10.6,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796991982.9529612,
+          "lag": 5,
+          "orders": 1015,
+          "cpu_pct": 9.3,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796991984.9594107,
+          "lag": 0,
+          "orders": 1182,
+          "cpu_pct": 13.5,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796991986.9665868,
+          "lag": 2,
+          "orders": 1351,
+          "cpu_pct": 9.4,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796991988.9717407,
+          "lag": 9,
+          "orders": 1515,
+          "cpu_pct": 12.7,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991990.9765232,
+          "lag": 6,
+          "orders": 1678,
+          "cpu_pct": 10.1,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991992.981127,
+          "lag": 0,
+          "orders": 1847,
+          "cpu_pct": 7.5,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991994.985522,
+          "lag": 8,
+          "orders": 2011,
+          "cpu_pct": 9.4,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991996.9909902,
+          "lag": 6,
+          "orders": 2174,
+          "cpu_pct": 8.3,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796991998.9962401,
+          "lag": 0,
+          "orders": 2339,
+          "cpu_pct": 8.8,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992001.0014114,
+          "lag": 7,
+          "orders": 2503,
+          "cpu_pct": 8.7,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992003.005753,
+          "lag": 3,
+          "orders": 2672,
+          "cpu_pct": 11.2,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796992005.0102127,
+          "lag": 0,
+          "orders": 2835,
+          "cpu_pct": 12.3,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992007.0151124,
+          "lag": 4,
+          "orders": 2999,
+          "cpu_pct": 9.5,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992009.0197911,
+          "lag": 0,
+          "orders": 3171,
+          "cpu_pct": 8.8,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992011.0241632,
+          "lag": 7,
+          "orders": 3336,
+          "cpu_pct": 8.5,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992013.0288215,
+          "lag": 5,
+          "orders": 3502,
+          "cpu_pct": 10.3,
+          "memory_pct": 76.6
+        }
+      ],
+      "max_lag_sampled": 9,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 1.72,
+        "orders": 3536,
+        "samples": [
+          {
+            "t": 1796992015.056181,
+            "lag": 0,
+            "orders": 3536
+          },
+          {
+            "t": 1796992016.060415,
+            "lag": 0,
+            "orders": 3536
+          }
+        ],
+        "audit": {
+          "session": 224,
+          "orders": {
+            "0": 3536
+          },
+          "active_quantity": 3536,
+          "db_stock": 16464,
+          "redis_stock": 16464,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "write30": {
+      "requests": 10496,
+      "rps": 235.05,
+      "p95_ms": 17,
+      "avg_ms": 11.58,
+      "errors": 0,
+      "first_http_s": 1796992017.944,
+      "last_http_s": 1796992062.598,
+      "outcomes": {
+        "accepted": 10496
+      },
+      "codes": {
+        "200": 10496
+      },
+      "accepted_unique_order_nos": 10496,
+      "name": "write30",
+      "session": 225,
+      "mode": "write",
+      "route": "nginx",
+      "start": 1796992016.0731473,
+      "end": 1796992064.2540853,
+      "telemetry": [
+        {
+          "t": 1796992016.0810163,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.6
+        },
+        {
+          "t": 1796992018.0856395,
+          "lag": 0,
+          "orders": 3,
+          "cpu_pct": 17.5,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992020.0900779,
+          "lag": 20,
+          "orders": 148,
+          "cpu_pct": 19.6,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992022.0948818,
+          "lag": 207,
+          "orders": 345,
+          "cpu_pct": 19.5,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992024.0994253,
+          "lag": 515,
+          "orders": 537,
+          "cpu_pct": 15.9,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992026.1042383,
+          "lag": 819,
+          "orders": 728,
+          "cpu_pct": 17.7,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992028.1092672,
+          "lag": 1129,
+          "orders": 904,
+          "cpu_pct": 20.3,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992030.1135185,
+          "lag": 1434,
+          "orders": 1093,
+          "cpu_pct": 16.6,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992032.1216211,
+          "lag": 1735,
+          "orders": 1281,
+          "cpu_pct": 18.5,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992034.1262734,
+          "lag": 2037,
+          "orders": 1469,
+          "cpu_pct": 16.6,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992036.1305914,
+          "lag": 2346,
+          "orders": 1656,
+          "cpu_pct": 14.7,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992038.1358495,
+          "lag": 2648,
+          "orders": 1843,
+          "cpu_pct": 14.1,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992040.1404078,
+          "lag": 2946,
+          "orders": 2045,
+          "cpu_pct": 17.5,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992042.1450362,
+          "lag": 3229,
+          "orders": 2244,
+          "cpu_pct": 16.7,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992044.149892,
+          "lag": 3516,
+          "orders": 2442,
+          "cpu_pct": 17.9,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992046.1555943,
+          "lag": 3821,
+          "orders": 2643,
+          "cpu_pct": 14.7,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992048.161375,
+          "lag": 4112,
+          "orders": 2835,
+          "cpu_pct": 19.6,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992050.1676605,
+          "lag": 4413,
+          "orders": 3026,
+          "cpu_pct": 25.9,
+          "memory_pct": 76.8
+        },
+        {
+          "t": 1796992052.1721635,
+          "lag": 4704,
+          "orders": 3222,
+          "cpu_pct": 18.6,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992054.1785476,
+          "lag": 5000,
+          "orders": 3420,
+          "cpu_pct": 16.5,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992056.183594,
+          "lag": 5313,
+          "orders": 3610,
+          "cpu_pct": 20.9,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992058.188763,
+          "lag": 5604,
+          "orders": 3808,
+          "cpu_pct": 15.6,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992060.1937416,
+          "lag": 5905,
+          "orders": 4001,
+          "cpu_pct": 15.3,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992062.1993713,
+          "lag": 6193,
+          "orders": 4195,
+          "cpu_pct": 13.6,
+          "memory_pct": 76.6
+        }
+      ],
+      "max_lag_sampled": 6193,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 45.88,
+        "orders": 10496,
+        "samples": [
+          {
+            "t": 1796992064.258248,
+            "lag": 6035,
+            "orders": 4461
+          },
+          {
+            "t": 1796992065.2622294,
+            "lag": 5894,
+            "orders": 4602
+          },
+          {
+            "t": 1796992066.2674448,
+            "lag": 5748,
+            "orders": 4749
+          },
+          {
+            "t": 1796992067.2716508,
+            "lag": 5608,
+            "orders": 4888
+          },
+          {
+            "t": 1796992068.2763782,
+            "lag": 5466,
+            "orders": 5030
+          },
+          {
+            "t": 1796992069.2809207,
+            "lag": 5326,
+            "orders": 5170
+          },
+          {
+            "t": 1796992070.285563,
+            "lag": 5185,
+            "orders": 5312
+          },
+          {
+            "t": 1796992071.291775,
+            "lag": 5042,
+            "orders": 5455
+          },
+          {
+            "t": 1796992072.296104,
+            "lag": 4902,
+            "orders": 5594
+          },
+          {
+            "t": 1796992073.3008199,
+            "lag": 4761,
+            "orders": 5736
+          },
+          {
+            "t": 1796992074.3055003,
+            "lag": 4619,
+            "orders": 5877
+          },
+          {
+            "t": 1796992075.3097968,
+            "lag": 4475,
+            "orders": 6021
+          },
+          {
+            "t": 1796992076.3148105,
+            "lag": 4335,
+            "orders": 6162
+          },
+          {
+            "t": 1796992077.3194053,
+            "lag": 4197,
+            "orders": 6299
+          },
+          {
+            "t": 1796992078.3241735,
+            "lag": 4057,
+            "orders": 6439
+          },
+          {
+            "t": 1796992079.328367,
+            "lag": 3926,
+            "orders": 6570
+          },
+          {
+            "t": 1796992080.3331351,
+            "lag": 3788,
+            "orders": 6708
+          },
+          {
+            "t": 1796992081.338349,
+            "lag": 3644,
+            "orders": 6852
+          },
+          {
+            "t": 1796992082.343379,
+            "lag": 3505,
+            "orders": 6991
+          },
+          {
+            "t": 1796992083.3480744,
+            "lag": 3367,
+            "orders": 7129
+          },
+          {
+            "t": 1796992084.35333,
+            "lag": 3225,
+            "orders": 7271
+          },
+          {
+            "t": 1796992085.3580832,
+            "lag": 3091,
+            "orders": 7405
+          },
+          {
+            "t": 1796992086.3633764,
+            "lag": 2946,
+            "orders": 7550
+          },
+          {
+            "t": 1796992087.3692458,
+            "lag": 2803,
+            "orders": 7694
+          },
+          {
+            "t": 1796992088.3745446,
+            "lag": 2663,
+            "orders": 7833
+          },
+          {
+            "t": 1796992089.380129,
+            "lag": 2521,
+            "orders": 7976
+          },
+          {
+            "t": 1796992090.3858721,
+            "lag": 2376,
+            "orders": 8120
+          },
+          {
+            "t": 1796992091.3909686,
+            "lag": 2238,
+            "orders": 8259
+          },
+          {
+            "t": 1796992092.3958986,
+            "lag": 2094,
+            "orders": 8402
+          },
+          {
+            "t": 1796992093.4008648,
+            "lag": 1954,
+            "orders": 8543
+          },
+          {
+            "t": 1796992094.4064069,
+            "lag": 1827,
+            "orders": 8669
+          },
+          {
+            "t": 1796992095.4108768,
+            "lag": 1712,
+            "orders": 8784
+          },
+          {
+            "t": 1796992096.419088,
+            "lag": 1573,
+            "orders": 8924
+          },
+          {
+            "t": 1796992097.4249659,
+            "lag": 1430,
+            "orders": 9066
+          },
+          {
+            "t": 1796992098.4298854,
+            "lag": 1299,
+            "orders": 9197
+          },
+          {
+            "t": 1796992099.4345152,
+            "lag": 1157,
+            "orders": 9340
+          },
+          {
+            "t": 1796992100.4396574,
+            "lag": 1014,
+            "orders": 9483
+          },
+          {
+            "t": 1796992101.4445732,
+            "lag": 874,
+            "orders": 9622
+          },
+          {
+            "t": 1796992102.449641,
+            "lag": 733,
+            "orders": 9764
+          },
+          {
+            "t": 1796992103.4548383,
+            "lag": 589,
+            "orders": 9907
+          },
+          {
+            "t": 1796992104.460033,
+            "lag": 448,
+            "orders": 10048
+          },
+          {
+            "t": 1796992105.465009,
+            "lag": 303,
+            "orders": 10193
+          },
+          {
+            "t": 1796992106.4705944,
+            "lag": 165,
+            "orders": 10332
+          },
+          {
+            "t": 1796992107.4758224,
+            "lag": 25,
+            "orders": 10471
+          },
+          {
+            "t": 1796992108.4811032,
+            "lag": 0,
+            "orders": 10496
+          },
+          {
+            "t": 1796992109.4868104,
+            "lag": 0,
+            "orders": 10496
+          }
+        ],
+        "audit": {
+          "session": 225,
+          "orders": {
+            "0": 10496
+          },
+          "active_quantity": 10496,
+          "db_stock": 9504,
+          "redis_stock": 9504,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    },
+    "write60": {
+      "requests": 12000,
+      "rps": 455.17,
+      "p95_ms": 17,
+      "avg_ms": 11.84,
+      "errors": 0,
+      "first_http_s": 1796992111.358,
+      "last_http_s": 1796992137.722,
+      "outcomes": {
+        "accepted": 12000
+      },
+      "codes": {
+        "200": 12000
+      },
+      "accepted_unique_order_nos": 12000,
+      "name": "write60",
+      "session": 226,
+      "mode": "write",
+      "route": "nginx",
+      "start": 1796992109.518169,
+      "end": 1796992139.6520855,
+      "telemetry": [
+        {
+          "t": 1796992109.5263357,
+          "lag": 0,
+          "orders": 0,
+          "cpu_pct": 0.0,
+          "memory_pct": 75.5
+        },
+        {
+          "t": 1796992111.5317032,
+          "lag": 0,
+          "orders": 5,
+          "cpu_pct": 16.3,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992113.5380309,
+          "lag": 145,
+          "orders": 187,
+          "cpu_pct": 18.3,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992115.5432048,
+          "lag": 709,
+          "orders": 387,
+          "cpu_pct": 25.0,
+          "memory_pct": 76.4
+        },
+        {
+          "t": 1796992117.5480757,
+          "lag": 1516,
+          "orders": 571,
+          "cpu_pct": 23.7,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992119.5544815,
+          "lag": 2322,
+          "orders": 751,
+          "cpu_pct": 23.5,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992121.5585823,
+          "lag": 3133,
+          "orders": 930,
+          "cpu_pct": 23.6,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992123.5632453,
+          "lag": 3931,
+          "orders": 1108,
+          "cpu_pct": 23.5,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992125.568223,
+          "lag": 4751,
+          "orders": 1284,
+          "cpu_pct": 25.7,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992127.5735662,
+          "lag": 5539,
+          "orders": 1465,
+          "cpu_pct": 23.1,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992129.5789726,
+          "lag": 6343,
+          "orders": 1641,
+          "cpu_pct": 24.0,
+          "memory_pct": 76.6
+        },
+        {
+          "t": 1796992131.5836911,
+          "lag": 7160,
+          "orders": 1819,
+          "cpu_pct": 22.7,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992133.5888526,
+          "lag": 7962,
+          "orders": 1998,
+          "cpu_pct": 25.0,
+          "memory_pct": 76.7
+        },
+        {
+          "t": 1796992135.5944865,
+          "lag": 8770,
+          "orders": 2178,
+          "cpu_pct": 24.1,
+          "memory_pct": 76.5
+        },
+        {
+          "t": 1796992137.6002066,
+          "lag": 9566,
+          "orders": 2364,
+          "cpu_pct": 22.0,
+          "memory_pct": 76.5
+        }
+      ],
+      "max_lag_sampled": 9566,
+      "drain": {
+        "drained": true,
+        "seconds_after_http": 69.27,
+        "orders": 12000,
+        "samples": [
+          {
+            "t": 1796992139.6558044,
+            "lag": 9389,
+            "orders": 2611
+          },
+          {
+            "t": 1796992140.6603265,
+            "lag": 9273,
+            "orders": 2727
+          },
+          {
+            "t": 1796992141.6644804,
+            "lag": 9146,
+            "orders": 2854
+          },
+          {
+            "t": 1796992142.668641,
+            "lag": 8999,
+            "orders": 3002
+          },
+          {
+            "t": 1796992143.6725795,
+            "lag": 8853,
+            "orders": 3148
+          },
+          {
+            "t": 1796992144.677088,
+            "lag": 8708,
+            "orders": 3293
+          },
+          {
+            "t": 1796992145.6814034,
+            "lag": 8563,
+            "orders": 3438
+          },
+          {
+            "t": 1796992146.6863267,
+            "lag": 8422,
+            "orders": 3579
+          },
+          {
+            "t": 1796992147.6906862,
+            "lag": 8274,
+            "orders": 3726
+          },
+          {
+            "t": 1796992148.6948123,
+            "lag": 8130,
+            "orders": 3870
+          },
+          {
+            "t": 1796992149.6990347,
+            "lag": 7990,
+            "orders": 4011
+          },
+          {
+            "t": 1796992150.703518,
+            "lag": 7848,
+            "orders": 4152
+          },
+          {
+            "t": 1796992151.7082841,
+            "lag": 7708,
+            "orders": 4292
+          },
+          {
+            "t": 1796992152.715102,
+            "lag": 7567,
+            "orders": 4434
+          },
+          {
+            "t": 1796992153.7195556,
+            "lag": 7426,
+            "orders": 4574
+          },
+          {
+            "t": 1796992154.7241755,
+            "lag": 7309,
+            "orders": 4692
+          },
+          {
+            "t": 1796992155.728892,
+            "lag": 7164,
+            "orders": 4836
+          },
+          {
+            "t": 1796992156.733939,
+            "lag": 7022,
+            "orders": 4979
+          },
+          {
+            "t": 1796992157.7387385,
+            "lag": 6883,
+            "orders": 5118
+          },
+          {
+            "t": 1796992158.74463,
+            "lag": 6741,
+            "orders": 5260
+          },
+          {
+            "t": 1796992159.748869,
+            "lag": 6592,
+            "orders": 5408
+          },
+          {
+            "t": 1796992160.7541237,
+            "lag": 6451,
+            "orders": 5549
+          },
+          {
+            "t": 1796992161.7590826,
+            "lag": 6303,
+            "orders": 5697
+          },
+          {
+            "t": 1796992162.7630823,
+            "lag": 6157,
+            "orders": 5843
+          },
+          {
+            "t": 1796992163.7680566,
+            "lag": 6018,
+            "orders": 5982
+          },
+          {
+            "t": 1796992164.7727616,
+            "lag": 5871,
+            "orders": 6130
+          },
+          {
+            "t": 1796992165.7770975,
+            "lag": 5724,
+            "orders": 6276
+          },
+          {
+            "t": 1796992166.781599,
+            "lag": 5580,
+            "orders": 6420
+          },
+          {
+            "t": 1796992167.7872674,
+            "lag": 5435,
+            "orders": 6566
+          },
+          {
+            "t": 1796992168.791538,
+            "lag": 5298,
+            "orders": 6702
+          },
+          {
+            "t": 1796992169.7980537,
+            "lag": 5165,
+            "orders": 6835
+          },
+          {
+            "t": 1796992170.803147,
+            "lag": 5020,
+            "orders": 6980
+          },
+          {
+            "t": 1796992171.8077595,
+            "lag": 4876,
+            "orders": 7124
+          },
+          {
+            "t": 1796992172.8130026,
+            "lag": 4735,
+            "orders": 7265
+          },
+          {
+            "t": 1796992173.8187575,
+            "lag": 4588,
+            "orders": 7413
+          },
+          {
+            "t": 1796992174.823486,
+            "lag": 4442,
+            "orders": 7558
+          },
+          {
+            "t": 1796992175.8282478,
+            "lag": 4298,
+            "orders": 7702
+          },
+          {
+            "t": 1796992176.8329368,
+            "lag": 4152,
+            "orders": 7848
+          },
+          {
+            "t": 1796992177.8375542,
+            "lag": 4007,
+            "orders": 7993
+          },
+          {
+            "t": 1796992178.8430064,
+            "lag": 3863,
+            "orders": 8137
+          },
+          {
+            "t": 1796992179.8492162,
+            "lag": 3723,
+            "orders": 8278
+          },
+          {
+            "t": 1796992180.8546681,
+            "lag": 3580,
+            "orders": 8420
+          },
+          {
+            "t": 1796992181.8619118,
+            "lag": 3440,
+            "orders": 8561
+          },
+          {
+            "t": 1796992182.8666916,
+            "lag": 3294,
+            "orders": 8707
+          },
+          {
+            "t": 1796992183.8718781,
+            "lag": 3145,
+            "orders": 8855
+          },
+          {
+            "t": 1796992184.876714,
+            "lag": 3003,
+            "orders": 8998
+          },
+          {
+            "t": 1796992185.8815608,
+            "lag": 2864,
+            "orders": 9137
+          },
+          {
+            "t": 1796992186.8871155,
+            "lag": 2720,
+            "orders": 9281
+          },
+          {
+            "t": 1796992187.8920681,
+            "lag": 2575,
+            "orders": 9425
+          },
+          {
+            "t": 1796992188.8967347,
+            "lag": 2433,
+            "orders": 9567
+          },
+          {
+            "t": 1796992189.9021127,
+            "lag": 2288,
+            "orders": 9712
+          },
+          {
+            "t": 1796992190.907588,
+            "lag": 2145,
+            "orders": 9855
+          },
+          {
+            "t": 1796992191.913889,
+            "lag": 2001,
+            "orders": 10000
+          },
+          {
+            "t": 1796992192.9195504,
+            "lag": 1855,
+            "orders": 10145
+          },
+          {
+            "t": 1796992193.9243233,
+            "lag": 1712,
+            "orders": 10289
+          },
+          {
+            "t": 1796992194.9292703,
+            "lag": 1563,
+            "orders": 10437
+          },
+          {
+            "t": 1796992195.9353426,
+            "lag": 1419,
+            "orders": 10581
+          },
+          {
+            "t": 1796992196.9408133,
+            "lag": 1278,
+            "orders": 10722
+          },
+          {
+            "t": 1796992197.9459581,
+            "lag": 1144,
+            "orders": 10856
+          },
+          {
+            "t": 1796992198.9506292,
+            "lag": 1019,
+            "orders": 10982
+          },
+          {
+            "t": 1796992199.9562304,
+            "lag": 880,
+            "orders": 11120
+          },
+          {
+            "t": 1796992200.9614096,
+            "lag": 735,
+            "orders": 11265
+          },
+          {
+            "t": 1796992201.9668577,
+            "lag": 588,
+            "orders": 11412
+          },
+          {
+            "t": 1796992202.972365,
+            "lag": 442,
+            "orders": 11558
+          },
+          {
+            "t": 1796992203.9775605,
+            "lag": 298,
+            "orders": 11702
+          },
+          {
+            "t": 1796992204.9826667,
+            "lag": 150,
+            "orders": 11850
+          },
+          {
+            "t": 1796992205.9878707,
+            "lag": 7,
+            "orders": 11993
+          },
+          {
+            "t": 1796992206.993366,
+            "lag": 0,
+            "orders": 12000
+          },
+          {
+            "t": 1796992207.998781,
+            "lag": 0,
+            "orders": 12000
+          }
+        ],
+        "audit": {
+          "session": 226,
+          "orders": {
+            "0": 12000
+          },
+          "active_quantity": 12000,
+          "db_stock": 8000,
+          "redis_stock": 8000,
+          "checks": {
+            "db_stock": true,
+            "redis_stock": true,
+            "tickets": true,
+            "claims": true,
+            "quota_pending": true,
+            "quota_paid": true,
+            "redis_buyers": true,
+            "redis_holders": true
+          },
+          "passed": true
+        }
+      }
+    }
+  },
+  "kafka_failure_recovery": {
+    "rollback_retried_three_times_and_released_once": true,
+    "late_message_does_not_recreate_released_order": true,
+    "committed_order_is_not_compensated": true,
+    "transient_failure_retries_successfully": true,
+    "failed_compensation_keeps_offset_until_recovery": true,
+    "recovery_attempts_after_release_failure": 2,
+    "pipeline_preserves_order_and_database_fallback": true
+  },
+  "pipeline_connection_pool": {
+    "pooled_configuration": true,
+    "pipeline_requests": 4000,
+    "new_connections": 16,
+    "redis_commands": 40000
+  },
+  "nginx_error_log_counts": {
+    "error_lines": 0,
+    "http_502_lines": 0,
+    "http_504_lines": 0,
+    "no_live_upstreams": 0,
+    "connect_failed": 0,
+    "upstream_timed_out": 0
+  },
+  "kafka_session_partition_routing": {
+    "by_session": {
+      "225": {
+        "1": 10496
+      },
+      "229": {
+        "2": 1
+      },
+      "230": {
+        "2": 4051
+      },
+      "224": {
+        "0": 3536
+      },
+      "228": {
+        "0": 1
+      },
+      "227": {
+        "0": 120
+      },
+      "235": {
+        "2": 120
+      },
+      "226": {
+        "1": 12000
+      }
+    },
+    "same_session_single_partition": true,
+    "end_lag": 0
+  },
+  "functional_checks": {
+    "payment": true,
+    "cancel_repeat_no_double_release": true,
+    "scheduled_timeout": true,
+    "audit": {
+      "session": 223,
+      "orders": {
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "active_quantity": 1,
+      "db_stock": 19999,
+      "redis_stock": 19999,
+      "checks": {
+        "db_stock": true,
+        "redis_stock": true,
+        "tickets": true,
+        "claims": true,
+        "quota_pending": true,
+        "quota_paid": true,
+        "redis_buyers": true,
+        "redis_holders": true
+      },
+      "passed": true
+    }
+  },
+  "temporary_test_results": {
+    "unit": {
+      "run": 5,
+      "failures": 0,
+      "errors": 0
+    },
+    "integration": {
+      "run": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    "maven_package": "passed"
+  },
+  "final_data_cleanup": {
+    "db_restored": true,
+    "ai_restored": true,
+    "unexpected_new_redis_keys": 0,
+    "deleted_redis_keys": 73681,
+    "counts": {
+      "tb_event": 7,
+      "tb_event_category": 5,
+      "tb_event_follow": 1,
+      "tb_event_post": 10,
+      "tb_event_post_comment": 11,
+      "tb_event_post_like": 0,
+      "tb_event_post_media": 1,
+      "tb_event_session": 11,
+      "tb_follow": 2,
+      "tb_session_buyer_quota": 1,
+      "tb_session_holder_claim": 1,
+      "tb_ticket": 1,
+      "tb_ticket_order": 1,
+      "tb_user": 501,
+      "tb_user_info": 0,
+      "tb_venue": 7
+    },
+    "kafka_lag": 0
+  },
+  "round_data_cleanup": {
+    "direct": {
+      "db_restored": true,
+      "ai_restored": true,
+      "unexpected_new_redis_keys": 0,
+      "deleted_redis_keys": 74333,
+      "counts": {
+        "tb_event": 7,
+        "tb_event_category": 5,
+        "tb_event_follow": 1,
+        "tb_event_post": 10,
+        "tb_event_post_comment": 11,
+        "tb_event_post_like": 0,
+        "tb_event_post_media": 1,
+        "tb_event_session": 11,
+        "tb_follow": 2,
+        "tb_session_buyer_quota": 1,
+        "tb_session_holder_claim": 1,
+        "tb_ticket": 1,
+        "tb_ticket_order": 1,
+        "tb_user": 501,
+        "tb_user_info": 0,
+        "tb_venue": 7
+      },
+      "kafka_lag": 0
+    },
+    "nginx": {
+      "db_restored": true,
+      "ai_restored": true,
+      "unexpected_new_redis_keys": 0,
+      "deleted_redis_keys": 73681,
+      "counts": {
+        "tb_event": 7,
+        "tb_event_category": 5,
+        "tb_event_follow": 1,
+        "tb_event_post": 10,
+        "tb_event_post_comment": 11,
+        "tb_event_post_like": 0,
+        "tb_event_post_media": 1,
+        "tb_event_session": 11,
+        "tb_follow": 2,
+        "tb_session_buyer_quota": 1,
+        "tb_session_holder_claim": 1,
+        "tb_ticket": 1,
+        "tb_ticket_order": 1,
+        "tb_user": 501,
+        "tb_user_info": 0,
+        "tb_venue": 7
+      },
+      "kafka_lag": 0
+    }
+  }
+}

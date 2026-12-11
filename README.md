@@ -6,7 +6,7 @@ Cue 是一个前后端分离的演出票务项目。用户可以发现演出、�
 
 项目围绕一条完整的购票链路展开，将 Redis 缓存、Lua 原子预占、请求幂等、Kafka 异步下单和数据库事务放到具体业务中实现。
 
-[快速开始](#快速开始) · [购票链路](#购票链路) · [Redis 设计](#redis-设计) · [接口概览](#接口概览) · [代码导读](#代码导读)
+[快速开始](#快速开始) · [购票链路](#购票链路) · [Redis 设计](#redis-设计) · [压测结果](#压力测试) · [接口概览](#接口概览) · [代码导读](#代码导读)
 
 ## 功能概览
 
@@ -118,7 +118,7 @@ sequenceDiagram
 
 ### 异步落库
 
-请求线程等待 Kafka 的发送确认，随后返回订单号。消费者通过后端应用中的 `@KafkaListener` 监听消息，再调用独立的事务方法保存订单和门票。重复投递的消息会先检查已有订单，已释放的预占也会在落库前检查。
+请求线程等待 Kafka 的发送确认，随后返回订单号。消费者通过后端应用中的 `@KafkaListener` 监听消息，再调用独立的事务方法保存订单和门票。消息以场次 ID 为 Kafka key，同一场次进入同一分区顺序消费。重复投递的消息会先检查已有订单，已释放的预占也会在落库前检查。消费失败后最多尝试 3 次，仍失败时先核对数据库，无订单才释放 Redis 预占；补偿失败会保留消息等待再次处理。
 
 创建订单与查询订单使用独立接口。前端收到订单号后进入详情页，在订单尚未落库时进行短暂查询重试。
 
@@ -189,6 +189,7 @@ Cue/
 │       └── src/
 │           ├── main/
 │           │   ├── java/com/land/cue/
+│           │   │   ├── config/        MVC、Kafka 失败处理及其他配置
 │           │   │   ├── controller/    HTTP 接口
 │           │   │   ├── service/       业务处理
 │           │   │   ├── mapper/        数据访问
@@ -208,6 +209,7 @@ Cue/
 │   └── nginx-1.18.0/
 │       ├── conf/                     反向代理和 MIME 配置
 │       └── html/                     错误页及本地构建输出
+├── reports/performance-20261211/     最终压测报告与汇总证据
 ├── 接口文档-Cue演出票务与社区平台.md
 ├── 设计稿-演出票务与社区数据库设计.md
 └── 需求说明-演出活动票务平台.md
@@ -455,12 +457,28 @@ Nginx 将浏览器请求中的 `/api` 前缀移除后转发给后端。前端页
 | 幂等、异步下单、支付和关闭 | [TicketOrderServiceImpl](Backend/cue-backend/src/main/java/com/land/cue/service/impl/TicketOrderServiceImpl.java) |
 | Redis 预热、预占与释放 | [TicketReservationService](Backend/cue-backend/src/main/java/com/land/cue/service/TicketReservationService.java) |
 | 原子脚本 | [预占 Lua](Backend/cue-backend/src/main/resources/lua/ticket-reserve.lua) · [释放 Lua](Backend/cue-backend/src/main/resources/lua/ticket-release.lua) |
-| 消息投递与消费 | [TicketOrderProducer](Backend/cue-backend/src/main/java/com/land/cue/producer/TicketOrderProducer.java) · [TicketOrderListener](Backend/cue-backend/src/main/java/com/land/cue/consumer/TicketOrderListener.java) |
+| 消息投递、消费与失败补偿 | [TicketOrderProducer](Backend/cue-backend/src/main/java/com/land/cue/producer/TicketOrderProducer.java) · [TicketOrderListener](Backend/cue-backend/src/main/java/com/land/cue/consumer/TicketOrderListener.java) · [KafkaConsumerConfig](Backend/cue-backend/src/main/java/com/land/cue/config/KafkaConsumerConfig.java) |
 | 超时扫描 | [TicketOrderTimeoutTask](Backend/cue-backend/src/main/java/com/land/cue/task/TicketOrderTimeoutTask.java) |
 | 普通与热点详情缓存 | [EventServiceImpl](Backend/cue-backend/src/main/java/com/land/cue/service/impl/EventServiceImpl.java) · [CacheClient](Backend/cue-backend/src/main/java/com/land/cue/utils/CacheClient.java) |
 | 发布与关注 Feed | [EventPostServiceImpl](Backend/cue-backend/src/main/java/com/land/cue/service/impl/EventPostServiceImpl.java) · [FeedService](Backend/cue-backend/src/main/java/com/land/cue/service/FeedService.java) |
 | 前端请求封装 | [api.js](Frontend/ticketing-web/src/api.js) |
 | 前端路由与页面 | [router.js](Frontend/ticketing-web/src/router.js) · [views](Frontend/ticketing-web/src/views) |
+
+## 压力测试
+
+2026-12-11 使用 JMeter 5.6.3 进行两轮对比：第一轮直连两个后端实例；恢复数据后，第二轮通过 Rocky9 虚拟机中的 Nginx 访问相同实例。混合读每档运行 45 秒，5 秒逐步加压。
+
+| 混合读并发 | 直连 RPS / P95 | 经 Nginx RPS / P95 | 异常请求 |
+| --- | --- | --- | --- |
+| 50 VU | 7,313 / 11 ms | 5,133 / 13 ms | 0 |
+| 150 VU | 7,760 / 26 ms | 5,096 / 70 ms | 0 |
+| 300 VU | 8,016 / 56 ms | 5,224 / 114 ms | 0 |
+
+60 VU 异步下单两轮各受理 12,000 单，HTTP 受理约 455 单/秒，P95 为 17–18 ms；最后一个响应后 Kafka 分别约 94 秒、69 秒排空。**HTTP 受理不等于订单已落库。** 预热连接后，500 个并发请求竞争 120 张票，两轮均售出 120 张，Redis 与数据库库存一致；同幂等键 200 次并发只创建 1 单，100 次同持票人竞争只有 1 次成功。
+
+边界也应一起看：500 个冷连接同时直连后端时有 219 次连接异常，经 Nginx 同场景无异常；错误原因尚未被唯一定位。单场次消息顺序进入同一 Kafka 分区，高写入量时会出现消费积压。这是在开发机与虚拟机上的实测，不代表生产容量。
+
+[最终压测报告 PDF](reports/performance-20261211/Cue-最终压力测试报告.pdf) · [文字版](reports/performance-20261211/Cue-最终压力测试报告.md) · [聚合指标与核验数据](reports/performance-20261211/evidence/final-test-results.json)
 
 ## 验证购票链路
 
@@ -481,7 +499,7 @@ Nginx 将浏览器请求中的 `/api` 前缀移除后转发给后端。前端页
 
 ## 后续完善
 
-- Kafka 发送结果不确定时的订单核对，以及消费最终失败后的预占补偿。
+- Kafka 发送结果不确定时的订单核对与持续补偿。
 - 数据库已提交、Redis 回补失败后的自动核对与重试。
 - Redis 数据恢复后的 Feed 重建与关注推送补偿。
 

@@ -296,8 +296,8 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
         Long buyerId = order.getBuyerUserId();
         int quantity = order.getQuantity();
 
-        // 先锁场次，再查是否落过库；重复任务不重复扣库存，也不重建已取消的订单。
-        eventSessionMapper.selectForUpdate(sessionId);
+        // 同场次消息由 Kafka 单分区顺序消费；库存扣减仍由带条件的原子更新保护。
+        // 重复任务不重复扣库存，也不重建已取消的订单。
         TicketOrder existing = findIdempotentOrder(buyerId, order.getIdempotencyKey(), order.getRequestHash());
         if (existing != null) {
             return;
@@ -306,7 +306,7 @@ public class TicketOrderServiceImpl extends ServiceImpl<TicketOrderMapper, Ticke
         if (!reservationService.isReserved(order.getOrderNo())) {
             return;
         }
-        //releaseOnRollback(order);
+        // 落库失败时先让 Kafka 重试；最终失败的补偿由 KafkaConsumerConfig 处理。
 
         // 1. 条件扣库存：available_stock >= quantity 才允许扣减
         if (eventSessionMapper.decreaseStock(sessionId, quantity) != 1) {

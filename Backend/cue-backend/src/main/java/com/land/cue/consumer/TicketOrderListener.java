@@ -18,6 +18,7 @@ public class TicketOrderListener {
 
     /**
      * 接收订单消息，并调用订单业务完成数据库落单。
+     * 异常交给 KafkaConsumerConfig 重试，最终失败时核对订单并释放预占。
      *
      * @param json Kafka 中的订单 JSON 字符串
      */

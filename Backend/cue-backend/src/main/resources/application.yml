@@ -28,6 +28,12 @@ spring:
       port: 6379
       database: 2
       password: ${cue.redis.password}
+      lettuce:
+        pool:
+          enabled: true
+          max-active: 32  # 每个实例最多同时借出 32 个连接
+          max-idle: 32    # 归还后保留连接，供后续 Pipeline 复用
+          max-wait: 2s
 
 cue:
   oss:

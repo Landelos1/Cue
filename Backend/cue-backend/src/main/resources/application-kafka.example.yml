@@ -18,4 +18,6 @@ spring:
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
     listener:
+      # 每个后端实例启动两个消费者线程，充分使用三个分区处理不同场次订单
+      concurrency: 2
       ack-mode: record

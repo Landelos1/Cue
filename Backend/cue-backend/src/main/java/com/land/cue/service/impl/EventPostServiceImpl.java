@@ -19,12 +19,14 @@ import com.land.cue.service.EventPostService;
 import com.land.cue.utils.*;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -244,17 +246,28 @@ public class EventPostServiceImpl extends ServiceImpl<EventPostMapper, EventPost
         return Result.ok();
     }
 
-    /** 优先读 Redis 判断是否点赞；未命中时保留数据库联表查询的结果。 */
+    /** Pipeline 批量查询点赞状态，减少逐条查询的网络往返；未命中仍由数据库兜底。 */
     private void fillLikeStatus(List<EventPost> posts) {
         Long userId = viewerId();
-        if (userId == null) {
+        if (userId == null || posts.isEmpty()) {
             return;
         }
-        for (EventPost post : posts) {
-            Double score = stringRedisTemplate.opsForZSet().score(
-                    RedisConstants.POST_LIKED_KEY + post.getId(), userId.toString());
+
+        // 1. 一次提交整页的 ZSCORE，返回结果与动态列表顺序一致
+        byte[] member = userId.toString().getBytes(StandardCharsets.UTF_8);
+        List<Object> scores = stringRedisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+            for (EventPost post : posts) {
+                byte[] key = (RedisConstants.POST_LIKED_KEY + post.getId()).getBytes(StandardCharsets.UTF_8);
+                connection.zSetCommands().zScore(key, member);
+            }
+            return null; // Pipeline 回调必须返回 null，结果由 executePipelined 收集
+        });
+
+        // 2. 对应填回每条动态，Redis 没有记录时保留数据库查询结果
+        for (int i = 0; i < posts.size(); i++) {
+            EventPost post = posts.get(i);
             // 数据库同时兜底 Redis 缓存丢失；不把用户敏感资料返回给其他人
-            post.setLikedByMe(score != null || Boolean.TRUE.equals(post.getLikedByMe()));
+            post.setLikedByMe(scores.get(i) != null || Boolean.TRUE.equals(post.getLikedByMe()));
         }
     }
 

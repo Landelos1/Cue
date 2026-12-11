@@ -30,13 +30,13 @@ public class TicketOrderProducer {
     public CompletableFuture<SendResult<String, String>> sendOrder(
             TicketOrderMessage message) {
 
-        // 1. 使用订单号作为消息 Key
-        String orderNo = message.getOrder().getOrderNo();
+        // 1. 使用场次 ID 作为消息 Key，让同一场次的下单消息进入同一个分区并按顺序消费
+        String sessionId = message.getOrder().getSessionId().toString();
 
         // 2. 将订单消息转换成 JSON 字符串
         String json = JSONUtil.toJsonStr(message);
 
         // 3. 发送到 Kafka
-        return kafkaTemplate.send(TOPIC, orderNo, json);
+        return kafkaTemplate.send(TOPIC, sessionId, json);
     }
 }

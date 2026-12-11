@@ -33,6 +33,24 @@
     </resultMap>
 
     <select id="queryOrderList" resultMap="ticketOrderResultMap">
+        WITH accessible_order_ids AS (
+            SELECT id
+            FROM tb_ticket_order
+            WHERE buyer_user_id = #{userId}
+
+            UNION
+
+            SELECT order_id AS id
+            FROM tb_ticket
+            WHERE holder_user_id = #{userId}
+        ),
+        page_order AS (
+            SELECT o.id, o.created_at
+            FROM accessible_order_ids candidate_ids
+            JOIN tb_ticket_order o ON o.id = candidate_ids.id
+            ORDER BY o.created_at DESC, o.id DESC
+            LIMIT #{limit}
+        )
         SELECT
             o.id AS order_id,
             o.order_no,
@@ -71,7 +89,8 @@
                 WHEN 4 THEN 'REFUNDED'
                 ELSE NULL
             END AS ticket_status
-        FROM tb_ticket_order o
+        FROM page_order page
+        JOIN tb_ticket_order o ON o.id = page.id
         JOIN tb_event_session s ON s.id = o.session_id
         JOIN tb_event e ON e.id = s.event_id
         JOIN tb_venue v ON v.id = s.venue_id
@@ -79,15 +98,7 @@
             ON t.order_id = o.id
            AND (o.buyer_user_id = #{userId} OR t.holder_user_id = #{userId})
         LEFT JOIN tb_user holder ON holder.id = t.holder_user_id
-        WHERE o.buyer_user_id = #{userId}
-           OR EXISTS (
-                SELECT 1
-                FROM tb_ticket holder_ticket
-                WHERE holder_ticket.order_id = o.id
-                  AND holder_ticket.holder_user_id = #{userId}
-           )
-        ORDER BY o.created_at DESC, o.id DESC
-        LIMIT #{limit}
+        ORDER BY page.created_at DESC, page.id DESC
     </select>
 
     <!-- 买家查看整单；持票人只能通过关联条件看到自己的票项。 -->
